@@ -314,8 +314,13 @@ fractional phase: 9360 bus cycles produce 78 WDCLK rather than an incorrect
 failure boundaries. A masked wait coalesces 34 expirations to one serviced
 flag; no catch-up or independent motor-stop claim. Latest validation covers
 28 contracts (one fresh, 27 audited reuses); prior stage contracts stay intact.
-Next supply actual USB receive/descriptor arrivals and FIFO pacing during
-waits, advance all relevant CPU work without double charging and validate
+E-20261128-140 adds [USB0 OUT replay](firmware/USB_AUDIO_OUT_REPLAY.md)
+from the stock endpoint 0x03 descriptor through IRQ28 to the PCM ring.
+Three captured slots wrap with exact bytes. A masked completion waits
+until unmask and a short packet preserves the next valid receive.
+The endpoint negotiation state and 1 ms deadlines are supplied.
+Next connect this descriptor path to concurrent I²S FIFO pacing during
+waits, advance more CPU work without double charging and validate an
 independent elapsed-time output stop. ADC readiness is still count-supplied;
 physical clocks, simultaneous sequence priority and real conversion timing
 remain open. Retain all GPIO events, including NACK reassertions. Images

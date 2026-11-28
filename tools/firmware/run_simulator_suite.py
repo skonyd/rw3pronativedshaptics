@@ -99,6 +99,8 @@ def main():
         ("nxp-adc-recovery", "replay_nxp_adc_recovery.py", (nxp, args.dsp)),
         ("nxp-adc-dual-sequence", "replay_nxp_adc_dual.py", (nxp, args.dsp)),
         ("nxp-calibration-time", "replay_nxp_calibration_time.py", (nxp, args.dsp)),
+        ("nxp-usb-audio-out", "replay_nxp_usb_out.py",
+         (nxp, args.dsp, args.wired_capture, "--address", args.wired_usb_address)),
         ("nxp-wired-dsp", "simulate_audio_haptics.py", (nxp, args.dsp, "--verified-pcm-trace", wired_pcm, *excerpt)),
         ("nxp-dongle-dsp", "simulate_audio_haptics.py", (nxp, args.dsp, "--verified-pcm-trace", dongle_pcm, *excerpt)),
     )

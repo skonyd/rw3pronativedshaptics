@@ -144,10 +144,13 @@ physical fault claim. Simultaneous sequence timing remains unsupported.
 The [calibration-time extension](CALIBRATION_TIME_REPLAY.md) now advances
 supplied MRT/motor/WWDT time during original 1FF70/IRQ work. It shares
 fractional phase with D620 and supplies DMA completion deadlines to original
-handlers. Masked coalescence stays visible; actual USB/FIFO arrivals,
-all-CPU timing and independent elapsed-time stop remain open.
+handlers. The [USB0 OUT extension](USB_AUDIO_OUT_REPLAY.md) now delivers
+captured wired packets through the stock descriptor and IRQ28 at supplied
+deadlines. Concurrent I²S FIFO pacing, all-CPU timing and independent
+elapsed-time stop remain open. The [USB0 validation](validation/20261128-usb-audio-out.json)
+covers this one stage in normal, optimized and suite-runner modes.
 
-The [latest 2026-11-28 validation](validation/20261128-calibration-time.json) covers
+The [2026-11-28 calibration-time suite validation](validation/20261128-calibration-time.json) covers
 28 contracts: one fresh normal/optimized calibration-time stage and 27 audited
 unchanged report reuses, not 28 reruns. The [preceding A/B validation](validation/20261128-adc-dual.json)
 keeps its own one-fresh/26-reused provenance. The [preceding recovery validation](validation/20261128-adc-recovery.json)

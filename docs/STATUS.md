@@ -110,7 +110,15 @@ release clears both fields. The stock USB driver arms the same bytes
 on endpoint `0x81` in modeled USB RAM, and its IRQ and endpoint callback
 retire the transfer only after modeled completion. An offline suite runs the stock and DSP
 checks from the two original USB captures and all three stock images.
-The [latest validation](firmware/validation/20261128-calibration-time.json),
+The [USB0 audio OUT replay](firmware/USB_AUDIO_OUT_REPLAY.md) now
+arms stock endpoint 0x03 and follows captured slots from USB descriptor
+completion through IRQ28 into the PCM ring during the original
+calibration wait. It checks wrapping, masked completion and recovery
+after a short packet. The single-descriptor fixture rejects a second
+arrival before rearm. Normal, optimized and suite-stage reports match.
+USB negotiation, physical timing, I²S FIFO pacing during the same wait
+and independent elapsed-time motor stop remain open.
+The [calibration-time suite validation](firmware/validation/20261128-calibration-time.json),
 2026-11-28, covers 28 stage contracts: one fresh calibration-time stage
 with identical normal/optimized reports, plus 27 unchanged reports reused
 after input/source/import/runtime/report-hash checks. These are not

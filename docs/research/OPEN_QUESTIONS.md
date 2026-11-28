@@ -211,10 +211,14 @@ to [EXPERIMENTS.md](EXPERIMENTS.md).
   and timed stock/disabled/stereo-recovery streams pass normal/optimized
   equality. Fifteen guards plus terminal WWDT expiry pass. Masked 34/33
   MRT expiration/coalescence retains lost time; independent stop is not done.
-  Actual USB receive/descriptor arrivals, FIFO pacing, ADC readiness derived
-  from time, all relevant CPU timing and independent elapsed-time output
-  stop are next. Physical cycles/latency and simultaneous A/B priority,
+  E-20261128-140 runs the original USB0 OUT descriptor, IRQ28 and PCM
+  callback on captured wired slots during the original wait with supplied
+  deadlines. Wrap, masked completion, rearm and short packet recovery pass.
+  Next integrate concurrent I²S FIFO pacing on the same timeline, derive
+  ADC readiness from time, cover more CPU work and validate independent
+  elapsed-time output stop. Physical cycles/latency and simultaneous A/B priority,
   external triggers/bursts and ADC conversion IRQ/DMA remain unverified.
+  See [USB0 OUT scope](../firmware/USB_AUDIO_OUT_REPLAY.md).
   See [Calibration-time scope](../firmware/CALIBRATION_TIME_REPLAY.md).
   See [Unified ADC scope](../firmware/ADC_DUAL_SEQUENCE_REPLAY.md). Calibration retention and overlapping dummy/calibration
   requests need physical evidence; completion fixtures do not prove timing.

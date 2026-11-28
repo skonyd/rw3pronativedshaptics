@@ -48,7 +48,9 @@ failed A reads as candidate freshness/error requirements. The
 supplied clocks during original 1FF70/IRQ work, preserves shared fractional
 phase with D620 and delivers supplied DMA completion events through original
 handlers. Masked coalescence and terminal watchdog reset remain explicit.
-Next integrate actual USB/FIFO arrivals, all relevant CPU timing and establish
+The [USB0 OUT stage](firmware/USB_AUDIO_OUT_REPLAY.md) receives captured
+audio through the original descriptor/IRQ path during a calibration wait.
+Next connect the same replay to concurrent I²S FIFO pacing, cover more CPU timing and establish
 gate/button meanings, complete game reports,
 actual IRQ0 setup, full loop/IRQ timing, an independent
 elapsed-time safety source, masked worst-case timing, runtime

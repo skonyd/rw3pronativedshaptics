@@ -1,0 +1,181 @@
+{
+  "date": "2026-11-28",
+  "stage": "nxp-usb-audio-out",
+  "passed": true,
+  "offline_stage_only": true,
+  "normal_optimized_runner_reports_equal": true,
+  "parsed_report_sha256": "06850d5ff4a51caa3bc2c42a3516f1b11df61b9421e19dfeacdb3a36ca85f113",
+  "wired_usb_address": 1,
+  "input_sha256": {
+    "stock": "d19550cf434da3e3ae3c7e8e46f23e5c5f61274a0a462bf81b768c3953a1aee8",
+    "dsp": "f2c5f153f587d02c37cab56e7890f3a651b186305feb71b5e50c8caab832959f",
+    "wired_capture": "0879f9142be407c0403b0e21d62248a79c330240d6183f93af155d4f473eb71c"
+  },
+  "changed_source_lf_sha256": {
+    "tools/firmware/replay_nxp_usb_out.py": "2e59fd2892f7381844fc57b2428eff8dfb74d048308d0f5d0a06906e8b070525",
+    "tools/firmware/run_simulator_suite.py": "c1dd1f6702830877e5cc78773652f616b4e393a6ef04c4a3548d7872459317d1"
+  },
+  "runtime": {
+    "python": "3.13.5",
+    "unicorn": "2.1.4",
+    "capstone": "5.0.7"
+  },
+  "windows_wpf_release": {
+    "warnings": 0,
+    "errors": 0
+  },
+  "windows_contracts": {
+    "passed": 585,
+    "failed": 0
+  },
+  "result": {
+    "captured_slots_sha256": "7de9b8d49a6bcf62654a820144bc691aade9ddd448ad7b64911c47d11b7cc8e5",
+    "three_arrivals_with_wrap": {
+      "slot_lengths": [
+        198,
+        198,
+        198
+      ],
+      "ring_cursor": 384,
+      "rejected_arrivals_before_rearm": 0,
+      "ring_sha256": "403e847e743d32a82c23749836b3c42b8528dd3316944d5dc40cfb00c15fdc87",
+      "acknowledgments": [
+        64,
+        64,
+        64
+      ],
+      "arrivals": [
+        {
+          "name": "out_0",
+          "due_bus_cycle": 1000,
+          "actual_bus_cycle": 1002,
+          "pc": "0x8662",
+          "ipsr": 0,
+          "inside_calibration_wait": true
+        },
+        {
+          "name": "out_1",
+          "due_bus_cycle": 97000,
+          "actual_bus_cycle": 97002,
+          "pc": "0xb4e2",
+          "ipsr": 29,
+          "inside_calibration_wait": true
+        },
+        {
+          "name": "out_2",
+          "due_bus_cycle": 193000,
+          "actual_bus_cycle": 193002,
+          "pc": "0xb4e2",
+          "ipsr": 29,
+          "inside_calibration_wait": true
+        }
+      ],
+      "usb_entries": [
+        {
+          "event": "entry",
+          "irq": 28,
+          "frame": "0x20026f68",
+          "return": "0xffffffe9"
+        },
+        {
+          "event": "entry",
+          "irq": 28,
+          "frame": "0x20026f60",
+          "return": "0xfffffff1"
+        },
+        {
+          "event": "entry",
+          "irq": 28,
+          "frame": "0x20026f60",
+          "return": "0xfffffff1"
+        }
+      ],
+      "calibration_handler_instructions": 29476
+    },
+    "masked_completion": {
+      "slot_lengths": [
+        198
+      ],
+      "ring_cursor": 192,
+      "rejected_arrivals_before_rearm": 1,
+      "ring_sha256": "6d1b7e50b8fefef4a871bdddf40ed67c13665c1cde7a126cb68f1072b78756a4",
+      "acknowledgments": [
+        64
+      ],
+      "arrivals": [
+        {
+          "name": "out_0",
+          "due_bus_cycle": 1000,
+          "actual_bus_cycle": 1002,
+          "pc": "0x8662",
+          "ipsr": 0,
+          "inside_calibration_wait": true
+        },
+        {
+          "name": "out_blocked",
+          "due_bus_cycle": 97000,
+          "actual_bus_cycle": 97002,
+          "pc": "0x1ff98",
+          "ipsr": 0,
+          "inside_calibration_wait": true
+        }
+      ],
+      "usb_entries": [
+        {
+          "event": "entry",
+          "irq": 28,
+          "frame": "0x20026f98",
+          "return": "0xffffffe9"
+        }
+      ],
+      "calibration_handler_instructions": 0
+    },
+    "short_packet_then_valid": {
+      "slot_lengths": [
+        196,
+        198
+      ],
+      "ring_cursor": 192,
+      "rejected_arrivals_before_rearm": 0,
+      "ring_sha256": "a4c7ca4451fa0862fae479b28c0a10fc3e87c96921cbdb7241aaa0697153daa1",
+      "acknowledgments": [
+        64,
+        64
+      ],
+      "arrivals": [
+        {
+          "name": "out_0",
+          "due_bus_cycle": 1000,
+          "actual_bus_cycle": 1002,
+          "pc": "0x8662",
+          "ipsr": 0,
+          "inside_calibration_wait": true
+        },
+        {
+          "name": "out_1",
+          "due_bus_cycle": 97000,
+          "actual_bus_cycle": 97002,
+          "pc": "0xb4e2",
+          "ipsr": 29,
+          "inside_calibration_wait": true
+        }
+      ],
+      "usb_entries": [
+        {
+          "event": "entry",
+          "irq": 28,
+          "frame": "0x20026f68",
+          "return": "0xffffffe9"
+        },
+        {
+          "event": "entry",
+          "irq": 28,
+          "frame": "0x20026f60",
+          "return": "0xfffffff1"
+        }
+      ],
+      "calibration_handler_instructions": 20654
+    },
+    "scope": "Endpoint state and arrival schedule supplied. No physical USB timing, I2S pacing or independent stop claim."
+  }
+}
