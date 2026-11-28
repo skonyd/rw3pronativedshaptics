@@ -214,7 +214,17 @@ to [EXPERIMENTS.md](EXPERIMENTS.md).
   E-20261128-140 runs the original USB0 OUT descriptor, IRQ28 and PCM
   callback on captured wired slots during the original wait with supplied
   deadlines. Wrap, masked completion, rearm and short packet recovery pass.
-  Next integrate concurrent I²S FIFO pacing on the same timeline, derive
+  E-20261128-150/151 extends this with strict USB register/descriptor
+  guards, five timed scenes and seven ring states. Received-byte stats can
+  increase without ring admission; full-MPS228 can stay busy without an
+  application callback/rearm. Length198 alone does not validate a header.
+  Sixty-four captured packets preserve 12,288 PCM bytes through USB IRQ
+  and original I2S selection. Stock/disabled plus DMA/Sensa stereo checks
+  pass; combined streams still schedule USB at I2S boundaries. Both new
+  USB stages match normal/-O; the base result is reconciled unchanged.
+  See [Extended USB scope](../firmware/USB_ARRIVAL_REPLAY.md).
+  Next integrate independent USB/I²S FIFO pacing on one timeline, cover
+  endpoint cancel/reset recovery, derive
   ADC readiness from time, cover more CPU work and validate independent
   elapsed-time output stop. Physical cycles/latency and simultaneous A/B priority,
   external triggers/bursts and ADC conversion IRQ/DMA remain unverified.

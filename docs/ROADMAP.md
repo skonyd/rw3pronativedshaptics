@@ -2,7 +2,7 @@
 
 **Firmware lab, 2026-11-28:** [Cortex-M IRQ/FP replay](firmware/CORTEX_M_IRQ.md),
 [DMA/DSP preemption](firmware/DMA_DSP_PREEMPTION.md) and the
-[28-stage validation, one fresh/27 audited reuse](firmware/validation/20261128-calibration-time.json)
+[30-stage validation, two fresh/28 audited reuse](firmware/validation/20261128-usb-arrivals.json)
 extend the stock/candidate simulator with original DMA and nested motor
 handlers on an explicitly selected M4. The new
 [compiled Sensa publisher](firmware/COMPILED_SENSA_PUBLICATION.md) removes
@@ -50,7 +50,10 @@ phase with D620 and delivers supplied DMA completion events through original
 handlers. Masked coalescence and terminal watchdog reset remain explicit.
 The [USB0 OUT stage](firmware/USB_AUDIO_OUT_REPLAY.md) receives captured
 audio through the original descriptor/IRQ path during a calibration wait.
-Next connect the same replay to concurrent I²S FIFO pacing, cover more CPU timing and establish
+The [extended USB stage](firmware/USB_ARRIVAL_REPLAY.md) adds capacity,
+full-MPS busy, length-only routing, 64-packet PCM and DMA/Sensa controls,
+while freshly reconciling the base stage. Next couple independent USB and
+I²S/FIFO clocks, endpoint cancel/reset recovery, more CPU timing and establish
 gate/button meanings, complete game reports,
 actual IRQ0 setup, full loop/IRQ timing, an independent
 elapsed-time safety source, masked worst-case timing, runtime

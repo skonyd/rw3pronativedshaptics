@@ -118,11 +118,14 @@ after a short packet. The single-descriptor fixture rejects a second
 arrival before rearm. Normal, optimized and suite-stage reports match.
 USB negotiation, physical timing, I²S FIFO pacing during the same wait
 and independent elapsed-time motor stop remain open.
-The [calibration-time suite validation](firmware/validation/20261128-calibration-time.json),
-2026-11-28, covers 28 stage contracts: one fresh calibration-time stage
-with identical normal/optimized reports, plus 27 unchanged reports reused
-after input/source/import/runtime/report-hash checks. These are not
-28 fresh runs. The [preceding A/B validation](firmware/validation/20261128-adc-dual.json)
+The [latest combined validation](firmware/validation/20261128-usb-arrivals.json),
+2026-11-28, covers 30 stage contracts: two fresh USB stages with identical
+normal/optimized reports, plus 28 unchanged reports reused after
+input/source/import/runtime/report-hash checks. These are not 30 fresh runs.
+The separately committed USB0 base stage is freshly reconciled against
+its published result; its work and E-20261128-140 remain preserved.
+The [preceding calibration-time validation](firmware/validation/20261128-calibration-time.json)
+retains its own one-fresh/27-reused provenance. The [preceding A/B validation](firmware/validation/20261128-adc-dual.json)
 retains its own one-fresh/26-reused provenance. The [preceding recovery validation](firmware/validation/20261128-adc-recovery.json)
 retains its own one-fresh/25-reused provenance. The [preceding ADC-B validation](firmware/validation/20261128-adc-b.json)
 retains its own one-fresh/24-reused provenance. The [preceding release validation](firmware/validation/20261127-release-i2c.json)
@@ -427,9 +430,23 @@ The active run covers 127 iterations, 63 A scans, 2271 checked IRQ returns,
 nine combined DMA batches and eight independent Sensa frames.
 Complete normal/optimized reports match. This is an instruction-budget
 fixture, not physical clock/latency proof; ADC readiness is still supplied.
-Actual USB arrivals/FIFO pacing, all-CPU timing, simultaneous A/B priority,
-physical pin/voltage behavior, independent elapsed-time stop, full boot
-and safe flash/recovery remain open. No hardware firmware was written.
+The [extended USB-arrival stage](firmware/USB_ARRIVAL_REPLAY.md) adds
+five timed arrival/masking/preemption scenes, seven ring-capacity states,
+seven invalid register/packet/descriptor controls, producer carry and
+64 recorded packets through USB IRQ to original I2S selection (12,288
+unchanged PCM bytes). Stock/disabled comparison includes 81,192 shared
+RAM bytes plus 8192 USB SRAM bytes. Its active stereo DMA/Sensa run checks
+127 iterations, 64 USB callbacks, 1927 IRQ returns, nine combined DMA
+batches and seven independent Sensa frames, preserving PCM and idle drain.
+USB received statistics may rise without ring admission; full-MPS228 can
+stay busy without callback/rearm, and length198 is not header validation.
+These original boundaries are retained, not silently repaired in the model.
+Both fresh USB stages match normal/optimized reports. Combined DMA/Sensa
+runs still supply USB at I2S boundaries; independent wait-time arrivals
+are tested separately. Configured state/priorities/readiness are fixtures.
+One independent USB/I2S/FIFO timeline, endpoint cancel/reset recovery,
+all-CPU timing, elapsed-time output stop, console authentication, full
+boot and safe flash/recovery remain open. No hardware firmware was written.
 
 Current desktop verification (2026-11-27): main `5ff0450`, CI
 `45876635460`, passes 585 contracts, WPF and the package job. The release

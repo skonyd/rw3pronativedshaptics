@@ -4,6 +4,11 @@
 v2.04.00 and the simulator-only DSP module are unchanged. No controller
 access, firmware upload, driver or service changes.
 
+Continuations: [USB0 base replay](USB_AUDIO_OUT_REPLAY.md) and
+[extended USB arrivals](USB_ARRIVAL_REPLAY.md) add original descriptors,
+IRQ/class processing and capacity/PCM/output acceptance. This earlier
+stage retains its own supplied-DMA-state scope.
+
 ## Clock scope
 
 The [unified ADC stage](ADC_DUAL_SEQUENCE_REPLAY.md) executes calibration

@@ -319,9 +319,19 @@ from the stock endpoint 0x03 descriptor through IRQ28 to the PCM ring.
 Three captured slots wrap with exact bytes. A masked completion waits
 until unmask and a short packet preserves the next valid receive.
 The endpoint negotiation state and 1 ms deadlines are supplied.
-Next connect this descriptor path to concurrent I²S FIFO pacing during
-waits, advance more CPU work without double charging and validate an
-independent elapsed-time output stop. ADC readiness is still count-supplied;
+E-20261128-150/151 adds [extended USB arrivals](firmware/USB_ARRIVAL_REPLAY.md):
+five timed scenes, seven capacity states, seven rejection controls, producer
+carry and 64 original packets through I2S selection. USB-byte stats can
+rise with zero ring admission; full-MPS228 can retain busy without rearm,
+and length198 alone is not header validation. The original behavior is
+recorded, not patched. Extended stock/disabled and DMA/Sensa stereo runs
+check source PCM and final drain through the original USB IRQ backend.
+Their arrivals still follow I2S boundaries; independent wait-time arrivals
+are checked separately. Both USB stages are freshly tested under normal/-O
+and the base result matches its committed record. Latest combined validation
+covers 30 contracts: two fresh USB stages and 28 audited report reuses.
+Next connect independent USB and I²S/FIFO pacing on one timeline, model
+endpoint cancel/reset recovery and validate independent elapsed-time stop. ADC readiness is still count-supplied;
 physical clocks, simultaneous sequence priority and real conversion timing
 remain open. Retain all GPIO events, including NACK reassertions. Images
 are unchanged and simulator-only; no flash.

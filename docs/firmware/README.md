@@ -150,7 +150,15 @@ deadlines. Concurrent I²S FIFO pacing, all-CPU timing and independent
 elapsed-time stop remain open. The [USB0 validation](validation/20261128-usb-audio-out.json)
 covers this one stage in normal, optimized and suite-runner modes.
 
-The [2026-11-28 calibration-time suite validation](validation/20261128-calibration-time.json) covers
+The [extended USB-arrival stage](USB_ARRIVAL_REPLAY.md) adds strict
+capacity/completion controls, 64 recorded packets to I2S and original
+USB-to-DMA/Sensa acceptance. The [latest combined validation](validation/20261128-usb-arrivals.json)
+covers 30 contracts: two fresh USB stages and 28 audited report reuses,
+not 30 reruns. It retains and freshly reconciles the separate USB0 base
+stage and its original provenance. Independent USB/I2S pacing, endpoint
+reset/cancel recovery and elapsed-time output stop remain open.
+
+The [preceding 2026-11-28 calibration-time suite validation](validation/20261128-calibration-time.json) covers
 28 contracts: one fresh normal/optimized calibration-time stage and 27 audited
 unchanged report reuses, not 28 reruns. The [preceding A/B validation](validation/20261128-adc-dual.json)
 keeps its own one-fresh/26-reused provenance. The [preceding recovery validation](validation/20261128-adc-recovery.json)
