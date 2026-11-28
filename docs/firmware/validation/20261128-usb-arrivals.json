@@ -4515,5 +4515,17 @@
     "Captured PCM I2S selection uses supplied read calls; integrated full DMA/Sensa runs use USB delivery at existing I2S boundaries",
     "Independent asynchronous USB and I2S schedules in the same whole-system timeline and independent elapsed-time motor stop remain open",
     "Clock/CPI/readiness, radio, bootloader acceptance, image placement and hardware recovery remain unverified"
-  ]
+  ],
+  "desktop_ci_after_source_publication": {
+    "run_id": 46178295403,
+    "source_commit": "6002b849f8ca591355778e1f40c69ce452bc7e9a",
+    "conclusion": "success",
+    "app_contracts_passed": 585,
+    "app_contracts_failed": 0,
+    "wpf_build_passed": true,
+    "package_job_passed": true,
+    "release_job": "skipped",
+    "firmware_fresh_stages": 2,
+    "firmware_audited_reused_stages": 28
+  }
 }
