@@ -2058,6 +2058,7 @@ public partial class MainWindow : Window
         buttons |= WinUsbGipTransport.Shared.ButtonsForUi();   // direct mode: the pad is not on XInput
         ushort pressed = (ushort)(buttons & ~_prevPadButtons);
         _prevPadButtons = buttons;
+        if (pressed != 0) RgbDemoPadPressed();   // RGB page: the Reactive demo lights up
 
         if (_capturingPadShortcut)
         {
@@ -2917,6 +2918,7 @@ public partial class MainWindow : Window
             UpdateRgbPreviewUi();
         }
         finally { _rgbUpdating = false; }
+        InitRgbDemo();
         // direct mode: each time the pad (re)connects, RW3 puts the user's lighting back instead of its dim white
         WinUsbGipTransport.UserLighting = () =>
         {
@@ -3142,7 +3144,6 @@ public partial class MainWindow : Window
 
     private sealed record ShortcutActionOption(ShortcutAction Action, string Label);
     private sealed record RemapTargetOption(RemapTarget Target, string Label);
-    private sealed record RemapPresetOption(string Id, string Label);
 
     private MButtonId _selectedMButton = MButtonId.M3;
     private bool _profileUiUpdating;
@@ -3156,7 +3157,6 @@ public partial class MainWindow : Window
             try { _store.Save(_settings); } catch { }
         }
         ShortcutsBackgroundCheck.IsChecked = _settings.BackgroundShortcutsEnabled;
-        BuiltInShortcutsList.ItemsSource = ShortcutManager.BuiltInShortcuts;
         ShortcutActionCombo.ItemsSource = ShortcutManager.AllActions
             .Select(a => new ShortcutActionOption(a, ShortcutManager.ActionLabel(a)))
             .ToList();
@@ -3383,23 +3383,15 @@ public partial class MainWindow : Window
 
     private void InitializePresetsAndGameRules()
     {
-        RemapPresetCombo.ItemsSource = RemapPresets.All.Select(p => new RemapPresetOption(p.Id, $"{p.Genre} · {p.Name}")).ToList();
-        RemapPresetCombo.SelectedIndex = 0;
+        RemapPresetList.ItemsSource = RemapPresets.All;
         _settings.GameProfileRules ??= new List<GameProfileRule>();
         AutoGameProfilesCheck.IsChecked = _settings.AutoGameProfiles;
         RefreshGameRules();
     }
 
-    private void RemapPresetCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    private void RemapPresetApply_Click(object sender, RoutedEventArgs e)
     {
-        var preset = RemapPresets.Find(RemapPresetCombo.SelectedValue as string);
-        RemapPresetDesc.Text = preset?.Description ?? "";
-        RemapPresetHints.Text = preset?.Hints ?? "";
-    }
-
-    private void RemapPresetLoad_Click(object sender, RoutedEventArgs e)
-    {
-        if (RemapPresets.Find(RemapPresetCombo.SelectedValue as string) is not { } preset) return;
+        if (sender is not FrameworkElement { Tag: string id } || RemapPresets.Find(id) is not { } preset) return;
         preset.ApplyTo(ActiveProfile, rename: true);
         try { _store.Save(_settings); } catch { }
         LoadActiveProfileIntoUi();
@@ -3489,8 +3481,7 @@ public partial class MainWindow : Window
         string note = $"✓ {game} → P{slot} ({ActiveProfile.Name}).";
         if (suggestion is { } sug)
         {
-            note += $" Bu oyun için önerilen düzen: {sug.Preset.Name}. İstersen \"Hazır düzen\"den seçip bu profile yükle.";
-            RemapPresetCombo.SelectedValue = sug.Preset.Id;
+            note += $" Bu oyun için önerilen düzen: {sug.Preset.Genre} · {sug.Preset.Name} (listeden \"Uygula\" ile bu profile yükleyebilirsin).";
         }
         GameRuleStatus.Text = note;
         GameRuleStatus.Foreground = GoodBrush;
@@ -3506,12 +3497,61 @@ public partial class MainWindow : Window
         RefreshGameRules();
     }
 
-    private void ShortcutSubTab_Checked(object sender, RoutedEventArgs e)
+    private void KeysTab_Checked(object sender, RoutedEventArgs e)
     {
-        if (UserShortcutsPanel == null || HardwareShortcutsPanel == null) return;
-        bool showUser = SubTabUserShortcuts?.IsChecked == true;
-        UserShortcutsPanel.Visibility = showUser ? Visibility.Visible : Visibility.Collapsed;
-        HardwareShortcutsPanel.Visibility = showUser ? Visibility.Collapsed : Visibility.Visible;
+        if (KeysPanelBack == null || KeysPanelMine == null || KeysPanelPad == null) return;
+        KeysPanelBack.Visibility = KeysTabBack.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+        KeysPanelMine.Visibility = KeysTabMine.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+        KeysPanelPad.Visibility = KeysTabPad.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    // ── one-click shortcuts (ShortcutManager.Templates) and the pad's own shortcuts ──
+    private sealed record TemplateRow(string Key, string Label, string ComboText, string ButtonText, bool CanAdd);
+    private sealed record BuiltInRow(string Category, string Combo, string Description, string? RelatedKey, Visibility RelatedVisibility);
+
+    private void RefreshShortcutTemplates()
+    {
+        if (ShortcutTemplateList == null) return;
+        var list = _settings.Shortcuts ?? new List<UserShortcut>();
+        ShortcutTemplateList.ItemsSource = ShortcutManager.Templates.Select(t =>
+        {
+            bool has = list.Any(s => s.Kind == ShortcutTriggerKind.ControllerCombo && s.Action == t.Action);
+            bool comboTaken = !has && list.Any(s => s.Kind == ShortcutTriggerKind.ControllerCombo && s.ControllerButtons == t.Buttons);
+            return new TemplateRow(t.Key, ShortcutManager.ActionLabel(t.Action), ShortcutManager.FormatControllerCombo(t.Buttons, ControllerShortcutTracker.MinHoldMs),
+                has ? "✓ Ekli" : comboTaken ? "Tuş dolu" : "＋ Ekle", !has && !comboTaken);
+        }).ToList();
+        BuiltInShortcutsList.ItemsSource = ShortcutManager.BuiltInShortcuts.Select(b =>
+            new BuiltInRow(b.Category, b.Combo, b.Description, b.RelatedTemplate, b.RelatedTemplate == null ? Visibility.Collapsed : Visibility.Visible)).ToList();
+    }
+
+    private void ShortcutTemplateAdd_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not FrameworkElement { Tag: string key } || ShortcutManager.FindTemplate(key) is not { } t) return;
+        _settings.Shortcuts ??= new List<UserShortcut>();
+        if (_settings.Shortcuts.Any(s => s.Kind == ShortcutTriggerKind.ControllerCombo && s.Action == t.Action))
+        {
+            ShortcutStatusText.Text = "Bu görev için zaten bir kol kısayolun var.";
+            ShortcutStatusText.Foreground = WarnBrush;
+        }
+        else
+        {
+            var other = _settings.Shortcuts.FirstOrDefault(s => s.Kind == ShortcutTriggerKind.ControllerCombo && s.ControllerButtons == t.Buttons);
+            if (other != null)
+            {
+                ShortcutStatusText.Text = $"{ShortcutManager.FormatControllerCombo(t.Buttons)} zaten \"{other.ActionDisplay}\" için kullanılıyor.";
+                ShortcutStatusText.Foreground = WarnBrush;
+            }
+            else
+            {
+                var sc = ShortcutManager.FromTemplate(t);
+                _settings.Shortcuts.Add(sc);
+                try { _store.Save(_settings); } catch { }
+                ShortcutStatusText.Text = $"✓ Eklendi: {sc.TriggerDisplay} → {sc.ActionDisplay}";
+                ShortcutStatusText.Foreground = GoodBrush;
+            }
+        }
+        if (KeysTabPad.IsChecked == true) { KeysTabMine.IsChecked = true; }   // show it in the list
+        RefreshUserShortcutsList();
     }
 
     private static readonly SolidColorBrush VisNormalBg = new(Color.FromRgb(0x16, 0x26, 0x42));
@@ -3607,6 +3647,7 @@ public partial class MainWindow : Window
         if (UserShortcutsList == null) return;
         UserShortcutsList.ItemsSource = null;
         UserShortcutsList.ItemsSource = _settings.Shortcuts;
+        RefreshShortcutTemplates();
     }
 
     private void UpdateShortcutDraftDisplay()

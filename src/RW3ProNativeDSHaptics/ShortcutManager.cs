@@ -55,7 +55,10 @@ public sealed class UserShortcut
     public string KindBadge => Kind == ShortcutTriggerKind.ControllerCombo ? "🎮 Kumanda" : "⌨ Klavye";
 }
 
-public sealed record BuiltInShortcutInfo(string Category, string Combo, string Description);
+public sealed record BuiltInShortcutInfo(string Category, string Combo, string Description, string? RelatedTemplate = null);
+
+/// <summary>A one-click RW3 shortcut (Keys tab, "Hızlı ekle"): ⧉ View + one button, held 1 s.</summary>
+public sealed record ShortcutTemplate(string Key, ShortcutAction Action, ushort Buttons);
 
 /// <summary>
 /// Manages built-in shortcut reference information, custom user shortcuts (controller button combos + global keyboard hotkeys),
@@ -94,11 +97,11 @@ public static class ShortcutManager
     public static IReadOnlyList<BuiltInShortcutInfo> BuiltInShortcuts { get; } =
     [
         new("Titreşim (Her Yerde)", "Fn + LB / RB",
-            "Kolun dahili titreşim (haptik / rumble) şiddetini kademeli azaltır veya artırır (7 kademe: %0 ↔ %17 ↔ %33 ↔ %50 ↔ %67 ↔ %83 ↔ %100)."),
+            "Kolun dahili titreşim (haptik / rumble) şiddetini kademeli azaltır veya artırır (7 kademe: %0 ↔ %17 ↔ %33 ↔ %50 ↔ %67 ↔ %83 ↔ %100).", "vib-up"),
         new("Chroma RGB (Her Yerde)", "Fn + ☰ (Menü) + ⧉ (View)",
-            "Chroma RGB aydınlatma efektleri arasında geçiş yapar (Sabit ↔ Spektrum ↔ Kapalı)."),
+            "Chroma RGB aydınlatma efektleri arasında geçiş yapar (Sabit ↔ Spektrum ↔ Kapalı).", "rgb-next"),
         new("Chroma RGB (Her Yerde)", "Fn + ☰ (Menü) + D-Pad ↑ / ↓",
-            "Chroma RGB parlaklığını kademeli artırır veya azaltır (5 kademe: %0 ↔ %25 ↔ %50 ↔ %75 ↔ %100)."),
+            "Chroma RGB parlaklığını kademeli artırır veya azaltır (5 kademe: %0 ↔ %25 ↔ %50 ↔ %75 ↔ %100).", "rgb-bright-up"),
         new("Chroma RGB (Her Yerde)", "Fn + ☰ (Menü) + D-Pad ← / →",
             "RGB Sabit (Static) modundayken hazır renk paleti arasında önceki / sonraki renge geçer."),
         new("Chroma RGB (Her Yerde)", "Fn + ☰ (Menü) + LB / RB",
@@ -118,6 +121,30 @@ public static class ShortcutManager
     ];
 
     public static IReadOnlyList<ShortcutAction> AllActions { get; } = Enum.GetValues<ShortcutAction>();
+
+    /// <summary>One-click shortcuts, each ⧉ View + one more button (games rarely press View with something else, and the
+    /// 1 s hold rules out the rest).</summary>
+    public static IReadOnlyList<ShortcutTemplate> Templates { get; } =
+    [
+        new("vib-up", ShortcutAction.VibrationLevelUp, (ushort)(ButtonView | ButtonRightShoulder)),
+        new("vib-down", ShortcutAction.VibrationLevelDown, (ushort)(ButtonView | ButtonLeftShoulder)),
+        new("palm", ShortcutAction.TogglePalmAudio, (ushort)(ButtonView | ButtonDpadUp)),
+        new("rgb-power", ShortcutAction.ToggleRgbPower, (ushort)(ButtonView | ButtonDpadDown)),
+        new("rgb-next", ShortcutAction.CycleRgbEffect, (ushort)(ButtonView | ButtonDpadRight)),
+        new("rgb-bright-up", ShortcutAction.RgbBrightnessUp, (ushort)(ButtonView | ButtonY)),
+        new("rgb-bright-down", ShortcutAction.RgbBrightnessDown, (ushort)(ButtonView | ButtonA)),
+        new("output-next", ShortcutAction.CycleOutput, (ushort)(ButtonView | ButtonMenu)),
+        new("window", ShortcutAction.ToggleWindowVisibility, (ushort)(ButtonView | ButtonDpadLeft)),
+    ];
+
+    public static ShortcutTemplate? FindTemplate(string? key) => Templates.FirstOrDefault(t => t.Key == key);
+
+    /// <summary>The shortcut a template adds (1 s hold, enabled).</summary>
+    public static UserShortcut FromTemplate(ShortcutTemplate t) => new()
+    {
+        Name = ActionLabel(t.Action), Kind = ShortcutTriggerKind.ControllerCombo, ControllerButtons = t.Buttons,
+        HoldMs = ControllerShortcutTracker.MinHoldMs, Action = t.Action, Enabled = true
+    };
 
     public static string ActionLabel(ShortcutAction action) => action switch
     {
