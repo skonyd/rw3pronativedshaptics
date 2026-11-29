@@ -4974,5 +4974,17 @@
     "New timing scenes stall foreground; autonomous DSP publication and independent elapsed-time motor stop remain open",
     "Disabled hooks consume instructions; whole-RAM/all-timing identity is explicitly not claimed in the new timed comparison",
     "Bootloader acceptance, safe image placement and hardware recovery remain unverified; no device firmware written"
-  ]
+  ],
+  "desktop_ci_after_source_publication": {
+    "run_id": 46294316346,
+    "source_commit": "f1c2dab8ce55772ab74a296d42382a873c0e7400",
+    "conclusion": "success",
+    "app_contracts_passed": 585,
+    "app_contracts_failed": 0,
+    "wpf_build_passed": true,
+    "package_job_passed": true,
+    "release_job": "skipped",
+    "firmware_fresh_stages": 2,
+    "firmware_audited_reused_stages": 30
+  }
 }
