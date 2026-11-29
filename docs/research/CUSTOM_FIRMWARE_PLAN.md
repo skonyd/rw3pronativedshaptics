@@ -111,7 +111,12 @@ explicit fixture boundaries.
 The [2026-11-29 USB cancellation and independent-deadline replay](../firmware/USB_RECOVERY_AND_TIMELINE.md)
 adds receive recovery and USB/word-paced DMA during CPU waits. It does not
 prove continuous foreground operation, connected reset or independent motor
-stop. The replay module still lives at simulator-only 0x00100000 with private
+stop. The [following continuous-instruction replay](../firmware/FOREGROUND_INSTRUCTION_TIME.md)
+adds configured main-loop/IRQ/DSP/Sensa execution with independent USB/DMA
+deadlines and disabled old I2C poll quanta. It still supplies CPI/peripheral
+responses, does not prove every source block enters the DSP mailbox, and
+leaves connected reset, independent stop and physical/full-boot timing open.
+The replay module still lives at simulator-only 0x00100000 with private
 RAM allocations; no safe real-device placement follows from these tests.
 G2 remains open until a bounded application image is assembled and verified.
 The package-level checksum evidence leaves resident bootloader acceptance and

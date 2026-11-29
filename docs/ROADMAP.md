@@ -2,7 +2,7 @@
 
 **Firmware lab, 2026-11-28:** [Cortex-M IRQ/FP replay](firmware/CORTEX_M_IRQ.md),
 [DMA/DSP preemption](firmware/DMA_DSP_PREEMPTION.md) and the
-[32-stage validation, two fresh/30 audited reuse](firmware/validation/20261129-usb-timeline.json)
+[33-stage validation, one fresh/32 audited reuse](firmware/validation/20261129-foreground-time.json)
 extend the stock/candidate simulator with original DMA and nested motor
 handlers on an explicitly selected M4. The new
 [compiled Sensa publisher](firmware/COMPILED_SENSA_PUBLICATION.md) removes
@@ -55,8 +55,11 @@ full-MPS busy, length-only routing, 64-packet PCM and DMA/Sensa controls,
 while freshly reconciling the base stage. The [cancel/timing extension](firmware/USB_RECOVERY_AND_TIMELINE.md)
 executes original receive cancellation and independent USB/48k DMA word
 deadlines during CPU waits, retaining mask-release losses and disabled-hook
-CPU overhead. Next close connected EPSKIP/reset, integrate continuous foreground
-publication with these deadlines, add more CPU timing and establish
+CPU overhead. The [continuous foreground clock](firmware/FOREGROUND_INSTRUCTION_TIME.md)
+now executes observed main-loop/ISR instructions alongside these deadlines,
+disabling old I2C time injections and checking fractional conservation, active
+Sensa stereo/isolation and drain against idle references. Next close connected
+EPSKIP/reset, DSP mailbox coverage/overload, unexecuted/physical timing and establish
 gate/button meanings, complete game reports,
 actual IRQ0 setup, full loop/IRQ timing, an independent
 elapsed-time safety source, masked worst-case timing, runtime

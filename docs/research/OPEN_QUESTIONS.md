@@ -231,8 +231,16 @@ to [EXPERIMENTS.md](EXPERIMENTS.md).
   cover pause/repriming. The stock/disabled comparison retains CPU overhead
   instead of claiming all-RAM/timing identity. Normal/-O reports match.
   See [cancel/timing scope](../firmware/USB_RECOVERY_AND_TIMELINE.md).
-  Next cover connected EPSKIP and bus reset, autonomous foreground publishing
-  on the independent timeline, independent elapsed-time motor stop, derive
+  E-20261129-170/171 now adds continuous observed foreground/IRQ instruction
+  timing and active DSP/Sensa on that independent timeline. Old I2C poll
+  quanta are disabled; shared fractional/whole-interval conservation prevents
+  hidden time additions. Six stock/disabled/silent/stereo/L/R scenes compare
+  PCM rings and independently sampled PWM, isolation and final drain. This is
+  supplied CPI7, not physical/all-path timing or full boot. Headset PCM equality
+  does not prove every source block passed the single-slot DSP mailbox.
+  See [foreground timing](../firmware/FOREGROUND_INSTRUCTION_TIME.md).
+  Next cover connected EPSKIP/bus reset, independent elapsed-time motor stop,
+  DSP mailbox ingestion/overload, unexecuted paths, derive
   ADC readiness from time, cover more CPU work and validate independent
   elapsed-time output stop. Physical cycles/latency and simultaneous A/B priority,
   external triggers/bursts and ADC conversion IRQ/DMA remain unverified.

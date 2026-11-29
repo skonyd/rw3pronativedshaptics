@@ -127,9 +127,17 @@ streams cover phases, USB masking and pause/repriming, with six invalid schedule
 controls. All accepted PCM drains unchanged; loss remains visible. Disabled
 hooks consume CPU time, so the new comparison proves PCM/ring/descriptor
 equality and reports timing differences, not equal all-RAM/timing state.
-The [latest combined validation](firmware/validation/20261129-usb-timeline.json)
-covers 32 contracts: two fresh normal/optimized stages and 30 audited report
-reuses, not 32 fresh executions. No whole-device/flashable claim follows.
+The [continuous foreground extension](firmware/FOREGROUND_INSTRUCTION_TIME.md)
+now runs the observed main-loop and ISR instructions outside those waits too,
+with old I2C poll-time injections disabled. Six stock/disabled/silent/stereo/L/R
+scenes check independent USB/DMA deadlines, original foreground Sensa decoding,
+440 PWM sample deadlines per scene, channel/trigger isolation and final drain.
+Fractional clock conservation rejects missing or double-charged time. This is
+supplied CPI7 timing in a steady-state fixture, not silicon or full-boot proof.
+The [latest combined validation](firmware/validation/20261129-foreground-time.json)
+covers 33 contracts: one fresh normal/optimized stage and 32 audited report
+reuses, not 33 fresh executions. The [preceding cancellation/timeline validation](firmware/validation/20261129-usb-timeline.json)
+retains its two-fresh/30-reused provenance. No whole-device/flashable claim follows.
 The [preceding combined validation](firmware/validation/20261128-usb-arrivals.json),
 2026-11-28, covers 30 stage contracts: two fresh USB stages with identical
 normal/optimized reports, plus 28 unchanged reports reused after
@@ -456,13 +464,14 @@ These original boundaries are retained, not silently repaired in the model.
 Both fresh USB stages match normal/optimized reports. Combined DMA/Sensa
 runs still supply USB at I2S boundaries; independent wait-time arrivals
 are tested separately. Configured state/priorities/readiness are fixtures.
-The new independent timeline covers USB and word-paced DMA during original
-waits, including original IRQs, drain and reprime. The foreground publisher
-is intentionally stalled there; the older active Sensa runs retain their
-separate boundary schedule. Connected EPSKIP/reset recovery, continuous
-foreground publication on the new timeline, all-CPU timing, elapsed-time
-output stop, console authentication, full boot and safe flash/recovery remain
-open. No hardware firmware was written.
+The initial independent timeline stalls the foreground; the following
+continuous-instruction stage now runs foreground/DSP/Sensa with the same USB
+and DMA deadlines and no added I2C wait quanta. That stage preserves PCM and
+checks isolated output against silent references. Connected EPSKIP/reset,
+independent elapsed-time stop, physical instruction/bus/ADC timing, unexecuted
+paths, console authentication, full boot and safe flash/recovery remain open.
+The single-slot DSP mailbox does not prove ingestion of every source block;
+headset PCM preservation is not a lossless DSP/fidelity claim. No hardware firmware was written.
 
 Current desktop verification (2026-11-27): main `5ff0450`, CI
 `45876635460`, passes 585 contracts, WPF and the package job. The release

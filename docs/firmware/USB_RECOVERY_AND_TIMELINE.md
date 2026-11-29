@@ -105,7 +105,10 @@ The [validation record](validation/20261129-usb-timeline.json) distinguishes
 fresh execution from unchanged-report reuse. Stage count is not a device
 completion percentage. Whole-device equivalence and flashable readiness remain false.
 
-Next: connected endpoint/reset recovery, independent elapsed-time motor stop,
-continuous foreground publishing on this timeline and time-derived ADC readiness.
+The [following foreground extension](FOREGROUND_INSTRUCTION_TIME.md) adds
+observed main-loop/ISR instruction timing and active DSP/Sensa on these
+deadlines, with old poll-time quanta disabled. Next: connected endpoint/reset
+recovery, independent elapsed-time motor stop, DSP mailbox coverage and
+time-derived ADC readiness.
 Bootloader acceptance, verified flash/RAM placement and physical recovery are
 still required before a loadable image can be judged safe.

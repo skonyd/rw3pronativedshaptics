@@ -339,8 +339,16 @@ PCM, complete ring/cursors and descriptor choices match; disabled-hook time
 overhead is reported, not normalized. Foreground DSP publishing is deliberately
 stalled in this new stage. Both fresh stages match normal/-O; latest validation
 covers 32 contracts: two fresh and 30 audited unchanged report reuses.
-Next model connected EPSKIP/bus reset, continuous foreground publication on
-this timeline and independent elapsed-time stop. ADC readiness is still count-supplied;
+E-20261129-170/171 adds [continuous foreground/IRQ instruction timing](firmware/FOREGROUND_INSTRUCTION_TIME.md).
+Both old I2C poll-time injections are disabled. Six stock/disabled/silent/
+stereo/L/R streams run original main loop, USB/DMA, compiled publication,
+stock decode and PWM under independent deadlines with fractional conservation.
+Latest validation has 33 contracts: one fresh normal/-O stage and 32 audited
+reuses. These are supplied CPI7/steady-state results, not physical/full-boot
+timing or proof that the single-slot DSP mailbox ingests every PCM block.
+Next model connected EPSKIP/bus reset, independent elapsed-time stop, DSP
+mailbox coverage/overload, physical/time-derived peripheral behavior and
+unexecuted paths. ADC readiness is still count-supplied;
 physical clocks, simultaneous sequence priority and real conversion timing
 remain open. Retain all GPIO events, including NACK reassertions. Images
 are unchanged and simulator-only; no flash.

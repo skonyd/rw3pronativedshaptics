@@ -11,7 +11,8 @@ from usb_audio_trace import inspect
 
 def run_stage(name, script, arguments, output):
     print(f"Running {name}", file=sys.stderr, flush=True)
-    command = [sys.executable, "-B", str(Path(__file__).with_name(script)), *map(str, arguments)]
+    optimization = ["-" + "O" * sys.flags.optimize] if sys.flags.optimize else []
+    command = [sys.executable, *optimization, "-B", str(Path(__file__).with_name(script)), *map(str, arguments)]
     result = subprocess.run(command, capture_output=True, encoding="utf-8", check=False)
     try:
         report = json.loads(result.stdout) if result.returncode == 0 else None
@@ -104,6 +105,7 @@ def main():
          (nxp, args.dsp, args.wired_capture, "--address", args.wired_usb_address)),
         ("nxp-usb-recovery", "replay_nxp_usb_recovery.py", (nxp, args.dsp)),
         ("nxp-usb-i2s-time", "replay_nxp_usb_i2s_time.py", (nxp, args.dsp)),
+        ("nxp-foreground-time", "replay_nxp_foreground_time.py", (nxp, args.dsp)),
         ("nxp-wired-dsp", "simulate_audio_haptics.py", (nxp, args.dsp, "--verified-pcm-trace", wired_pcm, *excerpt)),
         ("nxp-dongle-dsp", "simulate_audio_haptics.py", (nxp, args.dsp, "--verified-pcm-trace", dongle_pcm, *excerpt)),
     )

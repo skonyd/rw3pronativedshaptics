@@ -156,7 +156,13 @@ USB-to-DMA/Sensa acceptance. The [cancel and independent timeline extension](USB
 adds nine original cancellation scenes on stock/disabled, five descriptor
 guards and six USB/48k DMA streams during original waits. Mask-release losses
 and disabled-hook CPU overhead remain visible; this is not all-CPU timing
-or a new autonomous foreground/Sensa run. The [latest validation](validation/20261129-usb-timeline.json)
+or a new autonomous foreground/Sensa run. The [following foreground extension](FOREGROUND_INSTRUCTION_TIME.md)
+now runs observed foreground/ISR instructions, original DSP/Sensa and 440 PWM
+deadlines per scene, with old I2C time injections disabled and complete shared
+clock accounting. Stereo/mono/idle and stock/disabled controls remain distinct
+from physical timing or full boot. The [latest validation](validation/20261129-foreground-time.json)
+covers 33 contracts: one fresh normal/-O stage and 32 audited report reuses.
+The [preceding cancellation/timeline validation](validation/20261129-usb-timeline.json)
 covers 32 contracts: two fresh normal/-O stages and 30 audited report reuses,
 not 32 reruns. Connected EPSKIP/reset and elapsed-time output stop remain open.
 The [preceding combined validation](validation/20261128-usb-arrivals.json)
