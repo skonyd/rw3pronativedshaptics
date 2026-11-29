@@ -379,10 +379,22 @@
                   <TextBlock Text="Akan gökkuşağı RGB dalgası" Style="{StaticResource Hint}" FontSize="11.5"/>
                 </StackPanel>
               </RadioButton>
-              <RadioButton x:Name="RgbEffBreathing" GroupName="RgbEffect" Tag="Breathing" Style="{StaticResource ChoiceCard}" Margin="0,0,8,0" Checked="RgbEffect_Checked">
+              <RadioButton x:Name="RgbEffBreathing" GroupName="RgbEffect" Tag="Breathing" Style="{StaticResource ChoiceCard}" Margin="0,0,8,8" Checked="RgbEffect_Checked">
                 <StackPanel>
                   <TextBlock Text="💨  Nefes Alma (Breathing)" FontWeight="SemiBold"/>
                   <TextBlock Text="1 renk, 2 renk veya rastgele nefes" Style="{StaticResource Hint}" FontSize="11.5"/>
+                </StackPanel>
+              </RadioButton>
+              <RadioButton x:Name="RgbEffReactive" GroupName="RgbEffect" Tag="Reactive" Style="{StaticResource ChoiceCard}" Margin="0,0,0,8" Checked="RgbEffect_Checked">
+                <StackPanel>
+                  <TextBlock Text="⚡  Tepkili (Reactive)" FontWeight="SemiBold"/>
+                  <TextBlock Text="Tuşa bastıkça yanar, sonra söner" Style="{StaticResource Hint}" FontSize="11.5"/>
+                </StackPanel>
+              </RadioButton>
+              <RadioButton x:Name="RgbEffStarlight" GroupName="RgbEffect" Tag="Starlight" Style="{StaticResource ChoiceCard}" Margin="0,0,8,0" Checked="RgbEffect_Checked">
+                <StackPanel>
+                  <TextBlock Text="✦  Yıldız Işığı (Starlight)" FontWeight="SemiBold"/>
+                  <TextBlock Text="Rastgele ışıltılar: 1, 2 renk veya rastgele" Style="{StaticResource Hint}" FontSize="11.5"/>
                 </StackPanel>
               </RadioButton>
             </UniformGrid>
@@ -416,7 +428,7 @@
             <StackPanel>
               <!-- Sub-options for Breathing color count -->
               <StackPanel x:Name="RgbColorModePanel" Margin="0,0,0,12" Visibility="Collapsed">
-                <TextBlock Text="Nefes Alma Renk Modu" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                <TextBlock x:Name="RgbColorModeTitle" Text="Renk Modu" FontWeight="SemiBold" Margin="0,0,0,6"/>
                 <WrapPanel>
                   <RadioButton x:Name="RgbMode1Color" Content="Tek Renk" Tag="1" GroupName="RgbColorMode" Style="{StaticResource PresetCard}" Width="110" IsChecked="True" Checked="RgbOption_Changed"/>
                   <RadioButton x:Name="RgbMode2Color" Content="İki Renk" Tag="2" GroupName="RgbColorMode" Style="{StaticResource PresetCard}" Width="110" Checked="RgbOption_Changed"/>
@@ -430,6 +442,16 @@
                 <WrapPanel>
                   <RadioButton x:Name="RgbDirLeftRight" Content="◀ Sol → Sağ ▶" Tag="1" GroupName="RgbWaveDir" Style="{StaticResource PresetCard}" Width="140" IsChecked="True" Checked="RgbOption_Changed"/>
                   <RadioButton x:Name="RgbDirRightLeft" Content="◀ Sağ → Sol ▶" Tag="2" GroupName="RgbWaveDir" Style="{StaticResource PresetCard}" Width="140" Checked="RgbOption_Changed"/>
+                </WrapPanel>
+              </StackPanel>
+
+              <!-- Speed (Wave, Reactive, Starlight) -->
+              <StackPanel x:Name="RgbSpeedPanel" Margin="0,0,0,12" Visibility="Collapsed">
+                <TextBlock Text="Efekt Hızı" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                <WrapPanel>
+                  <RadioButton x:Name="RgbSpeed1" Content="Yavaş" Tag="1" GroupName="RgbSpeed" Style="{StaticResource PresetCard}" Width="96" Checked="RgbOption_Changed"/>
+                  <RadioButton x:Name="RgbSpeed2" Content="Orta" Tag="2" GroupName="RgbSpeed" Style="{StaticResource PresetCard}" Width="96" IsChecked="True" Checked="RgbOption_Changed"/>
+                  <RadioButton x:Name="RgbSpeed3" Content="Hızlı" Tag="3" GroupName="RgbSpeed" Style="{StaticResource PresetCard}" Width="96" Checked="RgbOption_Changed"/>
                 </WrapPanel>
               </StackPanel>
 
@@ -504,8 +526,9 @@
                 </Border>
               </StackPanel>
 
-              <CheckBox x:Name="RgbSaveToProfileCheck" Content="Kolun dahili hafızasına da kaydet (Profil 1–4)" Foreground="#EEF3FF" Margin="0,4,0,0"/>
-              <TextBlock Text="İşaretliyken yaptığın aydınlatma ayarı kolun kendi EEPROM profiline de yazılır; kolu başka cihaza veya konsola taktığında aynı kalır." Style="{StaticResource Hint}" Margin="0,2,0,0"/>
+              <CheckBox x:Name="RgbSaveToProfileCheck" Content="Kolun hafızasına da kaydet (dört profilin hepsine)" Foreground="#EEF3FF" Margin="0,4,0,0"
+                        Checked="RgbSaveToPad_Changed" Unchecked="RgbSaveToPad_Changed"/>
+              <TextBlock Text="İşaretliyken ışık ayarı kolun dört hafıza profiline de yazılır: RW3 kapalıyken, profil değiştirince ya da kolu başka bir cihaza takınca da aynı kalır. RW3 açıkken kol her bağlandığında bu ayar yeniden uygulanır." Style="{StaticResource Hint}" Margin="0,2,0,0" TextWrapping="Wrap"/>
             </StackPanel>
           </ScrollViewer>
         </DockPanel>
@@ -544,7 +567,51 @@
                         ToolTip="Bu profili fabrika varsayılanına döndür"/>
               </StackPanel>
             </Grid>
+
+            <!-- Ready-made layouts (RemapPresets): load one into this profile, then fine-tune by hand below -->
+            <Border Background="#0B1222" CornerRadius="10" Padding="12,10" Margin="0,10,0,0" BorderBrush="{StaticResource Line}" BorderThickness="1">
+              <StackPanel>
+                <Grid>
+                  <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="10"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                  <TextBlock Text="Hazır düzen" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                  <ComboBox x:Name="RemapPresetCombo" Grid.Column="2" MinHeight="30" DisplayMemberPath="Label" SelectedValuePath="Id"
+                            SelectionChanged="RemapPresetCombo_SelectionChanged"/>
+                  <Button Grid.Column="3" Content="⤓ Bu profile yükle" Style="{StaticResource SmallBtn}" Background="{StaticResource Accent}" Margin="8,0,0,0"
+                          Click="RemapPresetLoad_Click" ToolTip="Düzeni seçili profile yükler ve kola yazar; sonra tuşları tek tek değiştirebilirsin"/>
+                </Grid>
+                <TextBlock x:Name="RemapPresetDesc" Style="{StaticResource Hint}" TextWrapping="Wrap" Margin="0,6,0,0"/>
+                <TextBlock x:Name="RemapPresetHints" FontSize="11.5" Foreground="#A7F3D0" TextWrapping="Wrap" Margin="0,3,0,0"/>
+              </StackPanel>
+            </Border>
           </StackPanel>
+
+          <!-- Per-game automatic profile (GameProfileRule): the pad switches profile when the game comes to the front -->
+          <Border DockPanel.Dock="Bottom" Background="#0B1222" CornerRadius="10" Padding="12,10" Margin="0,10,0,0" BorderBrush="{StaticResource Line}" BorderThickness="1">
+            <StackPanel>
+              <DockPanel>
+                <Button DockPanel.Dock="Right" Content="＋ Öndeki oyunu bu profile bağla" Style="{StaticResource SmallBtn}" Click="GameRuleAdd_Click"
+                        ToolTip="Son öne gelen oyunu seçili profile bağlar; o oyun öne gelince kol bu profile geçer"/>
+                <CheckBox x:Name="AutoGameProfilesCheck" Content="Oyuna göre otomatik profil" Foreground="#EEF3FF" FontWeight="SemiBold" VerticalAlignment="Center"
+                          Checked="AutoGameProfiles_Changed" Unchecked="AutoGameProfiles_Changed"/>
+              </DockPanel>
+              <TextBlock x:Name="GameRuleStatus" Style="{StaticResource Hint}" TextWrapping="Wrap" Margin="0,4,0,6"
+                         Text="Bir oyunu bir profile bağla: oyun öne gelince kol o profile kendiliğinden geçer."/>
+              <ItemsControl x:Name="GameRulesList">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <Border Background="#16233D" CornerRadius="6" Padding="8,3" Margin="0,0,6,6">
+                      <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="{Binding Display}" FontSize="11.5" Foreground="#EEF3FF" VerticalAlignment="Center"/>
+                        <Button Content="✕" Tag="{Binding Process}" Style="{StaticResource SmallBtn}" Background="#4D1D24" Margin="8,0,0,0" Padding="6,0"
+                                ToolTip="Bağlantıyı kaldır" Click="GameRuleDelete_Click"/>
+                      </StackPanel>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </Border>
 
           <!-- Bottom: Selected M-Button Quick Remap Controls -->
           <Border DockPanel.Dock="Bottom" Background="#0B1222" CornerRadius="10" Padding="12,10" Margin="0,10,0,0" BorderBrush="{StaticResource Line}" BorderThickness="1">
@@ -741,9 +808,10 @@
             <Grid x:Name="ShortcutHoldRow" Margin="0,0,0,8">
               <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
               <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                <RadioButton x:Name="ShortcutHold0" Content="Anında" Tag="0" GroupName="ShortcutHold" Style="{StaticResource DeviceChip}" IsChecked="True" Checked="ShortcutHold_Changed"/>
-                <RadioButton x:Name="ShortcutHold400" Content="0.4 sn" Tag="400" GroupName="ShortcutHold" Style="{StaticResource DeviceChip}" Checked="ShortcutHold_Changed"/>
-                <RadioButton x:Name="ShortcutHold800" Content="0.8 sn" Tag="800" GroupName="ShortcutHold" Style="{StaticResource DeviceChip}" Checked="ShortcutHold_Changed"/>
+                <RadioButton x:Name="ShortcutHold0" Content="1 sn" Tag="1000" GroupName="ShortcutHold" Style="{StaticResource DeviceChip}" IsChecked="True" Checked="ShortcutHold_Changed"
+                             ToolTip="Kol kısayolları oyunda kazara çalışmasın diye en az 1 saniye basılı tutulur"/>
+                <RadioButton x:Name="ShortcutHold400" Content="1.5 sn" Tag="1500" GroupName="ShortcutHold" Style="{StaticResource DeviceChip}" Checked="ShortcutHold_Changed"/>
+                <RadioButton x:Name="ShortcutHold800" Content="2 sn" Tag="2000" GroupName="ShortcutHold" Style="{StaticResource DeviceChip}" Checked="ShortcutHold_Changed"/>
               </StackPanel>
               <CheckBox Grid.Column="1" x:Name="ShortcutsBackgroundCheck" Content="Her yerde çalışsın" Foreground="#CBD8F0" FontSize="11.5"
                         HorizontalAlignment="Right" VerticalAlignment="Center" IsChecked="True" Checked="ShortcutsBackground_Changed" Unchecked="ShortcutsBackground_Changed"/>

@@ -185,6 +185,14 @@ public sealed class GipSensaTransport
     public bool SendRawPacket(byte[] packet)
     {
         if (packet == null || packet.Length != SensaXboxFrameEncoder.GipPacketLength) return false;
+        // direct mode: the pad's own GIP pipe. Until 2026-11-29 this went only to Windows' GIP provider, which does not
+        // exist in direct mode, so RGB, M1-M6 and profile commands from the UI failed there.
+        if (WinUsbGipTransport.Shared.IsOpen)
+        {
+            bool sent = WinUsbGipTransport.Shared.SendRazer(packet);
+            if (!sent) LastError = "doğrudan mod borusu yazılamadı";
+            return sent;
+        }
         var p = Volatile.Read(ref _provider);
         if (p == null) return false;
         try

@@ -1338,6 +1338,7 @@ public partial class MainWindow : Window
         {
             _tickCount++;
             _orch.Tick(_performance, _tickCount);   // CPU guard, liveness watchdog, auto-run
+            if (_tickCount % 6 == 0) WatchForegroundGame();   // per-game pad profile, every 1.5 s
             // The mode can change by key combo at any time; recheck every 3 s while audio mode is shown.
             if (_tickCount % 12 == 0 && SelectedMode == HapticMode.Audio && !_padModeBusy) _ = RefreshPadOptionsAsync();
             if (_tickCount % 20 == 0) _ = RefreshBatteryAsync();   // every 5 s
@@ -2910,17 +2911,37 @@ public partial class MainWindow : Window
             RgbR2Slider.Value = r2; RgbG2Slider.Value = g2; RgbB2Slider.Value = b2;
             (_settings.RgbBreathingMode switch { 0 => RgbModeRandom, 2 => RgbMode2Color, _ => RgbMode1Color }).IsChecked = true;
             (_settings.RgbWaveDirection == 2 ? RgbDirRightLeft : RgbDirLeftRight).IsChecked = true;
-            (_settings.RgbEffect switch
-            {
-                ChromaEffect.Off => RgbEffOff,
-                ChromaEffect.Static => RgbEffStatic,
-                ChromaEffect.Wave => RgbEffWave,
-                ChromaEffect.Breathing => RgbEffBreathing,
-                _ => RgbEffSpectrum
-            }).IsChecked = true;
+            (Math.Clamp(_settings.RgbSpeed, 1, 3) switch { 1 => RgbSpeed1, 3 => RgbSpeed3, _ => RgbSpeed2 }).IsChecked = true;
+            RgbSaveToProfileCheck.IsChecked = _settings.RgbSaveToPad;
+            EffectRadio(_settings.RgbEffect).IsChecked = true;
             UpdateRgbPreviewUi();
         }
         finally { _rgbUpdating = false; }
+        // direct mode: each time the pad (re)connects, RW3 puts the user's lighting back instead of its dim white
+        WinUsbGipTransport.UserLighting = () =>
+        {
+            var (c1, c2) = (ParseHexColor(_settings.RgbColor1Hex, (0, 255, 0)), ParseHexColor(_settings.RgbColor2Hex, (0, 162, 255)));
+            return WolverineLightingAndBattery.ApplyLighting(_settings.RgbEffect, _settings.RgbBrightnessPercent, c1, c2,
+                _settings.RgbBreathingMode, _settings.RgbWaveDirection, _settings.RgbSpeed, 0).Ok;
+        };
+    }
+
+    private RadioButton EffectRadio(ChromaEffect effect) => effect switch
+    {
+        ChromaEffect.Off => RgbEffOff,
+        ChromaEffect.Static => RgbEffStatic,
+        ChromaEffect.Wave => RgbEffWave,
+        ChromaEffect.Breathing => RgbEffBreathing,
+        ChromaEffect.Reactive => RgbEffReactive,
+        ChromaEffect.Starlight => RgbEffStarlight,
+        _ => RgbEffSpectrum
+    };
+
+    private void RgbSaveToPad_Changed(object sender, RoutedEventArgs e)
+    {
+        if (!_initialized || _rgbUpdating) return;
+        _settings.RgbSaveToPad = RgbSaveToProfileCheck.IsChecked == true;
+        ScheduleSaveAndApplyRgb(immediate: true);
     }
 
     private void UpdateRgbPreviewUi()
@@ -2933,11 +2954,13 @@ public partial class MainWindow : Window
         RgbColor1Swatch.Background = new SolidColorBrush(Color.FromRgb(r1, g1, b1));
         RgbColor2Swatch.Background = new SolidColorBrush(Color.FromRgb(r2, g2, b2));
 
-        bool hasColorMode = eff == ChromaEffect.Breathing;
+        bool hasColorMode = eff is ChromaEffect.Breathing or ChromaEffect.Starlight;
         RgbColorModePanel.Visibility = hasColorMode ? Visibility.Visible : Visibility.Collapsed;
+        if (RgbColorModeTitle != null) RgbColorModeTitle.Text = eff == ChromaEffect.Starlight ? "Yıldız Işığı Renk Modu" : "Nefes Alma Renk Modu";
         RgbDirectionPanel.Visibility = eff == ChromaEffect.Wave ? Visibility.Visible : Visibility.Collapsed;
+        RgbSpeedPanel.Visibility = eff is ChromaEffect.Wave or ChromaEffect.Reactive or ChromaEffect.Starlight ? Visibility.Visible : Visibility.Collapsed;
 
-        bool needsColor1 = eff == ChromaEffect.Static ||
+        bool needsColor1 = eff is ChromaEffect.Static or ChromaEffect.Reactive ||
                            (hasColorMode && _settings.RgbBreathingMode is 1 or 2);
         bool needsColor2 = hasColorMode && _settings.RgbBreathingMode == 2;
         RgbColorsPanel.Visibility = needsColor1 ? Visibility.Visible : Visibility.Collapsed;
@@ -2960,6 +2983,8 @@ public partial class MainWindow : Window
             ChromaEffect.Spectrum => "Spektrum Döngüsü",
             ChromaEffect.Wave => _settings.RgbWaveDirection == 2 ? "Dalga (Sağ → Sol)" : "Dalga (Sol → Sağ)",
             ChromaEffect.Breathing => _settings.RgbBreathingMode switch { 0 => "Nefes Alma (Rastgele)", 2 => "Nefes Alma (İki Renk)", _ => "Nefes Alma (Tek Renk)" },
+            ChromaEffect.Reactive => "Tepkili",
+            ChromaEffect.Starlight => _settings.RgbBreathingMode switch { 0 => "Yıldız Işığı (Rastgele)", 2 => "Yıldız Işığı (İki Renk)", _ => "Yıldız Işığı (Tek Renk)" },
             _ => eff.ToString()
         };
         RgbPreviewTitle.Text = $"{effName} • Parlaklık %{br}";
@@ -2981,29 +3006,16 @@ public partial class MainWindow : Window
         else
         {
             var restore = _lastNonOffRgbEffect == ChromaEffect.Off ? ChromaEffect.Spectrum : _lastNonOffRgbEffect;
-            (restore switch
-            {
-                ChromaEffect.Static => RgbEffStatic,
-                ChromaEffect.Wave => RgbEffWave,
-                ChromaEffect.Breathing => RgbEffBreathing,
-                _ => RgbEffSpectrum
-            }).IsChecked = true;
+            EffectRadio(restore).IsChecked = true;
         }
     }
 
     private void CycleRgbEffect()
     {
-        ChromaEffect[] order = [ChromaEffect.Spectrum, ChromaEffect.Wave, ChromaEffect.Breathing, ChromaEffect.Static, ChromaEffect.Off];
+        ChromaEffect[] order = [ChromaEffect.Spectrum, ChromaEffect.Wave, ChromaEffect.Breathing, ChromaEffect.Starlight, ChromaEffect.Reactive, ChromaEffect.Static, ChromaEffect.Off];
         int idx = Array.IndexOf(order, _settings.RgbEffect);
         var next = order[(idx + 1) % order.Length];
-        (next switch
-        {
-            ChromaEffect.Off => RgbEffOff,
-            ChromaEffect.Static => RgbEffStatic,
-            ChromaEffect.Wave => RgbEffWave,
-            ChromaEffect.Breathing => RgbEffBreathing,
-            _ => RgbEffSpectrum
-        }).IsChecked = true;
+        EffectRadio(next).IsChecked = true;
     }
 
     private void RgbEffect_Checked(object sender, RoutedEventArgs e)
@@ -3026,6 +3038,7 @@ public partial class MainWindow : Window
         if (!_initialized || _rgbUpdating) return;
         _settings.RgbBreathingMode = RgbModeRandom.IsChecked == true ? 0 : RgbMode2Color.IsChecked == true ? 2 : 1;
         _settings.RgbWaveDirection = RgbDirRightLeft.IsChecked == true ? 2 : 1;
+        _settings.RgbSpeed = RgbSpeed1.IsChecked == true ? 1 : RgbSpeed3.IsChecked == true ? 3 : 2;
         ScheduleSaveAndApplyRgb(immediate: true);
     }
 
@@ -3087,7 +3100,7 @@ public partial class MainWindow : Window
         var c2 = ((byte)RgbR2Slider.Value, (byte)RgbG2Slider.Value, (byte)RgbB2Slider.Value);
         try { _store.Save(_settings); } catch (Exception ex) { NoteError("RGB ayar kaydı", ex); }
 
-        byte profileSlot = RgbSaveToProfileCheck?.IsChecked == true ? (byte)1 : (byte)0;
+        byte profileSlot = _settings.RgbSaveToPad ? WolverineLightingAndBattery.AllProfiles : (byte)0;
         var eff = _settings.RgbEffect;
         int br = _settings.RgbBrightnessPercent;
         int bMode = _settings.RgbBreathingMode, wDir = _settings.RgbWaveDirection, spd = _settings.RgbSpeed;
@@ -3113,7 +3126,7 @@ public partial class MainWindow : Window
     private bool _capturingKeyShortcut;
     private ushort _capturedPadPeakMask;
     private ushort _draftPadButtons = (ushort)(XInputHaptics.ButtonView | XInputHaptics.ButtonDpadUp);
-    private int _draftHoldMs;
+    private int _draftHoldMs = ControllerShortcutTracker.MinHoldMs;
     private int _draftKeyModifiers = ShortcutManager.ModControl | ShortcutManager.ModAlt;
     private int _draftVirtualKey = 0x4D; // 'M'
     private HwndSource? _hwndSource;
@@ -3129,6 +3142,7 @@ public partial class MainWindow : Window
 
     private sealed record ShortcutActionOption(ShortcutAction Action, string Label);
     private sealed record RemapTargetOption(RemapTarget Target, string Label);
+    private sealed record RemapPresetOption(string Id, string Label);
 
     private MButtonId _selectedMButton = MButtonId.M3;
     private bool _profileUiUpdating;
@@ -3181,6 +3195,7 @@ public partial class MainWindow : Window
         finally { _profileUiUpdating = false; }
 
         LoadActiveProfileIntoUi();
+        InitializePresetsAndGameRules();
     }
 
     private ControllerProfile ActiveProfile
@@ -3362,6 +3377,133 @@ public partial class MainWindow : Window
                 }
             });
         });
+    }
+
+    // ───────────────────────── Hazır düzenler (RemapPresets) ve oyuna göre otomatik profil ─────────────────────────
+
+    private void InitializePresetsAndGameRules()
+    {
+        RemapPresetCombo.ItemsSource = RemapPresets.All.Select(p => new RemapPresetOption(p.Id, $"{p.Genre} · {p.Name}")).ToList();
+        RemapPresetCombo.SelectedIndex = 0;
+        _settings.GameProfileRules ??= new List<GameProfileRule>();
+        AutoGameProfilesCheck.IsChecked = _settings.AutoGameProfiles;
+        RefreshGameRules();
+    }
+
+    private void RemapPresetCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        var preset = RemapPresets.Find(RemapPresetCombo.SelectedValue as string);
+        RemapPresetDesc.Text = preset?.Description ?? "";
+        RemapPresetHints.Text = preset?.Hints ?? "";
+    }
+
+    private void RemapPresetLoad_Click(object sender, RoutedEventArgs e)
+    {
+        if (RemapPresets.Find(RemapPresetCombo.SelectedValue as string) is not { } preset) return;
+        preset.ApplyTo(ActiveProfile, rename: true);
+        try { _store.Save(_settings); } catch { }
+        LoadActiveProfileIntoUi();
+        ProfileApplyAll_Click(sender, e);   // write it to the pad's slot
+    }
+
+    private void RefreshGameRules()
+    {
+        GameRulesList.ItemsSource = null;
+        GameRulesList.ItemsSource = _settings.GameProfileRules;
+    }
+
+    private void AutoGameProfiles_Changed(object sender, RoutedEventArgs e)
+    {
+        if (!_initialized) return;
+        _settings.AutoGameProfiles = AutoGameProfilesCheck.IsChecked == true;
+        _appliedGameRule = null;
+        try { _store.Save(_settings); } catch { }
+    }
+
+    // The last application in front that is not RW3 (the button is pressed in RW3, so "the game" is the one before).
+    private string? _lastOtherForeground;
+    private string? _appliedGameRule;
+    private static readonly HashSet<string> NotGames = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "explorer", "searchhost", "startmenuexperiencehost", "shellexperiencehost", "applicationframehost", "lockapp",
+        "taskmgr", "opera", "chrome", "msedge", "firefox", "brave", "claude", "chatgpt", "codex", "code", "discord", "steam",
+        "steamwebhelper", "xboxpcapp", "xboxpcappce", "xboxpcappft", "gamebar", "credentialuibroker", "tailscale-ipn",
+        "windowsterminal", "powershell", "cmd", "rw3testrange", "notepad", "spotify", "whatsapp", "telegram"
+    };
+
+    private void WatchForegroundGame()
+    {
+        string? name = null;
+        try
+        {
+            IntPtr hwnd = GetForegroundWindow();
+            if (hwnd != IntPtr.Zero && GetWindowThreadProcessId(hwnd, out uint pid) != 0 && pid != Environment.ProcessId)
+                using (var proc = System.Diagnostics.Process.GetProcessById((int)pid)) name = proc.ProcessName;
+        }
+        catch { }
+        if (string.IsNullOrEmpty(name) || NotGames.Contains(name)) return;
+        _lastOtherForeground = name;
+        if (!_settings.AutoGameProfiles || _settings.GameProfileRules is not { Count: > 0 } rules) return;
+        var rule = rules.FirstOrDefault(r => string.Equals(r.Process, name, StringComparison.OrdinalIgnoreCase));
+        if (rule == null || string.Equals(_appliedGameRule, rule.Process, StringComparison.OrdinalIgnoreCase)) return;
+        _appliedGameRule = rule.Process;
+        int slot = Math.Clamp(rule.Slot, 1, 4);
+        DiagnosticsService.Info($"Pad profile: {rule.Game} in front → onboard profile {slot}.");
+        Task.Run(() =>
+        {
+            var (ok, msg) = WolverineRemapAndProfiles.ApplyProfileSwitch(slot);
+            Dispatcher.BeginInvoke(() =>
+            {
+                if (ok && _settings.ActiveProfileSlot != slot)
+                {
+                    _settings.ActiveProfileSlot = slot;
+                    _profileUiUpdating = true;
+                    try { (slot switch { 2 => ProfileBtn2, 3 => ProfileBtn3, 4 => ProfileBtn4, _ => ProfileBtn1 }).IsChecked = true; }
+                    finally { _profileUiUpdating = false; }
+                    LoadActiveProfileIntoUi();
+                }
+                GameRuleStatus.Text = ok ? $"✓ {rule.Game} öne geldi: kol P{slot} profiline geçti." : $"⚠ {rule.Game}: profil değiştirilemedi ({msg}).";
+                GameRuleStatus.Foreground = ok ? GoodBrush : WarnBrush;
+            });
+        });
+    }
+
+    private void GameRuleAdd_Click(object sender, RoutedEventArgs e)
+    {
+        string? proc = _lastOtherForeground;
+        if (string.IsNullOrEmpty(proc))
+        {
+            GameRuleStatus.Text = "Henüz öne gelen bir oyun görmedim: oyunu açıp bir kez öne getir, sonra buraya dönüp yine bas.";
+            GameRuleStatus.Foreground = WarnBrush;
+            return;
+        }
+        int slot = Math.Clamp(_settings.ActiveProfileSlot, 1, 4);
+        var suggestion = RemapPresets.SuggestFor(proc);
+        string game = suggestion?.Game ?? proc;
+        _settings.GameProfileRules ??= new List<GameProfileRule>();
+        _settings.GameProfileRules.RemoveAll(r => string.Equals(r.Process, proc, StringComparison.OrdinalIgnoreCase));
+        _settings.GameProfileRules.Add(new GameProfileRule { Process = proc, Game = game, Slot = slot });
+        _appliedGameRule = null;
+        try { _store.Save(_settings); } catch { }
+        RefreshGameRules();
+        string note = $"✓ {game} → P{slot} ({ActiveProfile.Name}).";
+        if (suggestion is { } sug)
+        {
+            note += $" Bu oyun için önerilen düzen: {sug.Preset.Name}. İstersen \"Hazır düzen\"den seçip bu profile yükle.";
+            RemapPresetCombo.SelectedValue = sug.Preset.Id;
+        }
+        GameRuleStatus.Text = note;
+        GameRuleStatus.Foreground = GoodBrush;
+        ProfileApplyAll_Click(sender, e);   // the slot holds this profile on the pad
+    }
+
+    private void GameRuleDelete_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not FrameworkElement { Tag: string proc } || _settings.GameProfileRules == null) return;
+        _settings.GameProfileRules.RemoveAll(r => string.Equals(r.Process, proc, StringComparison.OrdinalIgnoreCase));
+        if (string.Equals(_appliedGameRule, proc, StringComparison.OrdinalIgnoreCase)) _appliedGameRule = null;
+        try { _store.Save(_settings); } catch { }
+        RefreshGameRules();
     }
 
     private void ShortcutSubTab_Checked(object sender, RoutedEventArgs e)
@@ -3562,10 +3704,11 @@ public partial class MainWindow : Window
         if (_capturedPadPeakMask != 0)
         {
             _draftPadButtons = _capturedPadPeakMask;
-            if (ShortcutManager.CountBits(_draftPadButtons) == 1 && _draftHoldMs < 500)
+            // a single button is pressed all the time in games: hold it 2 s (combos need at least 1 s anyway)
+            if (ShortcutManager.CountBits(_draftPadButtons) == 1 && _draftHoldMs < 2000)
             {
                 ShortcutHold800.IsChecked = true;
-                _draftHoldMs = 800;
+                _draftHoldMs = 2000;
             }
             StopShortcutCapture();
             ShortcutStatusText.Text = "✓ Kumanda kombinasyonu yakalandı: " + ShortcutManager.FormatControllerCombo(_draftPadButtons, _draftHoldMs);

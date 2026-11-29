@@ -440,6 +440,8 @@ public sealed class WinUsbGipTransport : IDisposable
     /// powers the pad on; not switched off when RW3 lets go. Razer lighting in RAM only, profile 0.</summary>
     public static volatile bool ConnectedLight = true;
     public static byte ConnectedBrightness = 0x26;   // ~15 %
+    /// <summary>Applies the user's RGB setting (set by the window); true when sent. Null: dim white.</summary>
+    public static Func<bool>? UserLighting;
     private byte _razerTx = 0x40;
     private long _lightAt;
 
@@ -455,6 +457,15 @@ public sealed class WinUsbGipTransport : IDisposable
         {
             Thread.Sleep(400);   // let the pad finish powering on
             if (!IsOpen) return;
+            // the user's own lighting (RGB tab) when set, instead of the dim white: until 2026-11-29 every reconnect
+            // painted over it with white
+            if (IsLoginBridge == false && UserLighting is { } user)
+            {
+                bool applied = false;
+                try { applied = user(); } catch { }
+                Log("Direct mode: connected light (the user's RGB setting) " + (applied ? "sent" : "not sent"));
+                if (applied) return;
+            }
             SendRazer(GipCodec.RazerBrightness(_razerTx++, ConnectedBrightness));
             Thread.Sleep(150);   // the firmware handles one lighting command per pass (WolverineLightingAndBattery)
             bool ok = SendRazer(GipCodec.RazerStatic(_razerTx++, 0xFF, 0xFF, 0xFF));

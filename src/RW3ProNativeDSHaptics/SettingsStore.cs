@@ -106,6 +106,11 @@ public sealed class UserSettings
     // ── Controller Profiles & M1–M6 Rear/Claw Button Remapping (Class 0x05 & 0x02) ──
     public int ActiveProfileSlot { get; set; } = 1;
     public System.Collections.Generic.List<ControllerProfile>? ControllerProfiles { get; set; }
+    /// <summary>Switch the pad's onboard profile when a listed game comes to the front.</summary>
+    public bool AutoGameProfiles { get; set; } = true;
+    public System.Collections.Generic.List<GameProfileRule>? GameProfileRules { get; set; }
+    /// <summary>RGB "save to the pad" writes the lighting into all four stored profiles.</summary>
+    public bool RgbSaveToPad { get; set; }
 }
 
 public sealed class SettingsStore

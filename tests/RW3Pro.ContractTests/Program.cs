@@ -2268,7 +2268,10 @@ SpectralContracts.Run(Check);
     bool shapes = offArgs.AsSpan().SequenceEqual(new byte[] { 0x00, 0x05, 0x00, 0x00, 0x00, 0x00 })
         && staticArgs.AsSpan().SequenceEqual(new byte[] { 0x02, 0x05, 0x0D, 0x08, 0x01, 0x01, 0x12, 0x34, 0x56 })
         && specArgs.AsSpan().SequenceEqual(new byte[] { 0x03, 0x05, 0x03, 0x00, 0x00, 0x00 })
-        && waveArgs.AsSpan().SequenceEqual(new byte[] { 0x00, 0x05, 0x04, 0x02, 0x00, 0x00 })
+        && waveArgs.AsSpan().SequenceEqual(new byte[] { 0x00, 0x05, 0x04, 0x02, 0x02, 0x00 })   // p2 = speed, 2 by default
+        && WolverineLightingAndBattery.BuildEffectArgs(ChromaEffect.Reactive, (1, 2, 3), speed: 3).AsSpan().SequenceEqual(new byte[] { 0x00, 0x05, 0x05, 0x00, 0x03, 0x01, 1, 2, 3 })
+        && WolverineLightingAndBattery.BuildEffectArgs(ChromaEffect.Starlight, (1, 2, 3), breathingMode: 0, speed: 1).AsSpan().SequenceEqual(new byte[] { 0x00, 0x05, 0x07, 0x00, 0x01, 0x00 })
+        && WolverineLightingAndBattery.BuildEffectArgs(ChromaEffect.Starlight, (1, 2, 3), (4, 5, 6), breathingMode: 2, speed: 9).AsSpan().SequenceEqual(new byte[] { 0x00, 0x05, 0x07, 0x00, 0x03, 0x02, 1, 2, 3, 4, 5, 6 })
         && breath2Args.AsSpan().SequenceEqual(new byte[] { 0x00, 0x05, 0x02, 0x02, 0x00, 0x02, 10, 20, 30, 40, 50, 60 })
         && brightArgs.AsSpan().SequenceEqual(new byte[] { 0x01, 0x05, 0xFF });
     bool gipValid = gipPkt.Length == 60 && gipPkt[1] == 0x42 && gipPkt[5] == 3 && gipPkt[6] == 0x0F && gipPkt[7] == 0x04
@@ -2292,6 +2295,14 @@ SpectralContracts.Run(Check);
         && remapClutch.AsSpan().SequenceEqual(new byte[] { 0x01, 0x15, 0x00, 0x10, 0x05, 0x37, 0x00, 0x00, 0x00, 0x00 })
         && remapOff.AsSpan().SequenceEqual(new byte[] { 0x04, 0x11, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 })
         && WolverineRemapAndProfiles.CreateDefaultProfiles().Count == 4;
+    // ready-made layouts: unique ids, every target valid, applying one fills all six buttons; known games get a suggestion
+    var presetIds = RemapPresets.All.Select(p => p.Id).ToList();
+    var probe = new ControllerProfile { Slot = 2 };
+    RemapPresets.Find("fps-classic")!.ApplyTo(probe, rename: true);
+    remapOk = remapOk && presetIds.Count >= 6 && presetIds.Distinct().Count() == presetIds.Count
+        && RemapPresets.All.All(p => WolverineRemapAndProfiles.AllMButtons.All(b => WolverineRemapAndProfiles.AllTargets.Contains(p.Get(b))))
+        && probe.M3 == RemapTarget.A && probe.M4 == RemapTarget.X && probe.M1 == RemapTarget.L3 && probe.Name.StartsWith("Profil 2 · ")
+        && RemapPresets.SuggestFor("NWD-WinGDK-Shipping.exe")?.Preset.Id == "action-rpg" && RemapPresets.SuggestFor("notepad") == null;
     Check(remapOk,
         "M1–M6 Remap (Class 0x02 Cmd 0x0C) and Profile Switch (Class 0x05 Cmd 0x04) packets match Dev2FW 0x17740 / 0x1B894 / 0x0EA98");
 }

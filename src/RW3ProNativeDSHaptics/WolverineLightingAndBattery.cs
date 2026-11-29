@@ -9,6 +9,10 @@ public enum ChromaEffect : byte
     Breathing = 0x02,
     Spectrum = 0x03,
     Wave = 0x04,
+    /// <summary>Lights up where a button is pressed, then fades (one colour, speed 1..3).</summary>
+    Reactive = 0x05,
+    /// <summary>Random twinkles (random, one or two colours, speed 1..3).</summary>
+    Starlight = 0x07,
     Static = 0x0D
 }
 
@@ -32,6 +36,8 @@ public static class WolverineLightingAndBattery
     public const byte CmdGetCharging = 0x84;
 
     public const byte ZoneLogo = 0x05;
+    /// <summary><see cref="ApplyLighting"/>: write into all four stored profiles.</summary>
+    public const byte AllProfiles = 0xFF;
 
     private static byte _tx = 0x20;
     private static readonly object SendGate = new();
@@ -72,10 +78,19 @@ public static class WolverineLightingAndBattery
             ChromaEffect.Off => [profile, ZoneLogo, (byte)ChromaEffect.Off, 0x00, 0x00, 0x00],
             ChromaEffect.Static => [profile, ZoneLogo, (byte)ChromaEffect.Static, 0x08, 0x01, 0x01, color1.R, color1.G, color1.B],
             ChromaEffect.Spectrum => [profile, ZoneLogo, (byte)ChromaEffect.Spectrum, 0x00, 0x00, 0x00],
+            // RAZER_COMMANDS.md (handler 0x2F700): Wave p1 = direction 1/2, p2 = speed (2 = Synapse's default);
+            // Reactive and Starlight p2 = speed 1..3; Starlight's colour count as Breathing's (0 random, 1, 2).
             ChromaEffect.Wave => [
                 profile, ZoneLogo, (byte)ChromaEffect.Wave,
-                (byte)Math.Clamp(waveDirection, 1, 2), 0x00, 0x00
+                (byte)Math.Clamp(waveDirection, 1, 2), Speed(speed), 0x00
             ],
+            ChromaEffect.Reactive => [profile, ZoneLogo, (byte)ChromaEffect.Reactive, 0x00, Speed(speed), 0x01, color1.R, color1.G, color1.B],
+            ChromaEffect.Starlight => breathingMode switch
+            {
+                0 => [profile, ZoneLogo, (byte)ChromaEffect.Starlight, 0x00, Speed(speed), 0x00],
+                2 => [profile, ZoneLogo, (byte)ChromaEffect.Starlight, 0x00, Speed(speed), 0x02, color1.R, color1.G, color1.B, color2.R, color2.G, color2.B],
+                _ => [profile, ZoneLogo, (byte)ChromaEffect.Starlight, 0x00, Speed(speed), 0x01, color1.R, color1.G, color1.B]
+            },
             ChromaEffect.Breathing => breathingMode switch
             {
                 0 => [profile, ZoneLogo, (byte)ChromaEffect.Breathing, 0x00, 0x00, 0x00], // random colors
@@ -85,6 +100,8 @@ public static class WolverineLightingAndBattery
             _ => [profile, ZoneLogo, (byte)ChromaEffect.Off, 0x00, 0x00, 0x00]
         };
     }
+
+    private static byte Speed(int speed) => (byte)Math.Clamp(speed, 1, 3);
 
     /// <summary>Builds the argument payload for Class 0x0F Cmd 0x04 (Set Brightness): [profile, zone 0x05, brightness 0..255].</summary>
     public static byte[] BuildBrightnessArgs(byte brightness, byte profile = 0)
@@ -164,12 +181,15 @@ public static class WolverineLightingAndBattery
             var (okE, msgE) = SendCommand(LightingClass, CmdSetEffect, eArgs);
             if (!okE) return (false, msgE);
 
-            if (saveToProfile is >= 1 and <= 4)
+            // 1..4 = that stored profile; AllProfiles = all four, so the pad shows it whichever profile is active and
+            // also without RW3 (it reloads the active profile's lighting when it restarts)
+            byte[] slots = saveToProfile == AllProfiles ? [1, 2, 3, 4] : saveToProfile is >= 1 and <= 4 ? [saveToProfile] : [];
+            foreach (byte slot in slots)
             {
                 System.Threading.Thread.Sleep(55);
-                SendCommand(LightingClass, CmdSetBrightness, BuildBrightnessArgs(effect == ChromaEffect.Off ? (byte)0 : brightByte, saveToProfile));
+                SendCommand(LightingClass, CmdSetBrightness, BuildBrightnessArgs(effect == ChromaEffect.Off ? (byte)0 : brightByte, slot));
                 System.Threading.Thread.Sleep(55);
-                SendCommand(LightingClass, CmdSetEffect, BuildEffectArgs(effect, color1, color2, breathingMode, waveDirection, speed, saveToProfile));
+                SendCommand(LightingClass, CmdSetEffect, BuildEffectArgs(effect, color1, color2, breathingMode, waveDirection, speed, slot));
             }
             return (true, msgE);
         }
