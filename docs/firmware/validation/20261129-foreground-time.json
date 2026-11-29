@@ -9826,5 +9826,17 @@
     "Runtime controls remain fixture RAM; no integrated new controller command or verified real flash/RAM placement",
     "Bootloader acceptance and safe hardware recovery unverified; whole-device and flashable flags remain false; no device firmware written",
     "GPIO release is supplied at foreground iteration70, not a shared wall-clock input deadline; pair claims are limited to PCM ring and idle PWM, not equal whole state/input timing"
-  ]
+  ],
+  "desktop_ci_after_source_publication": {
+    "run_id": 46296028829,
+    "source_commit": "daef69da4e22145486daa46176ab05fffbcfff86",
+    "conclusion": "success",
+    "app_contracts_passed": 585,
+    "app_contracts_failed": 0,
+    "wpf_build_passed": true,
+    "package_job_passed": true,
+    "release_job": "skipped",
+    "firmware_fresh_stages": 1,
+    "firmware_audited_reused_stages": 32
+  }
 }

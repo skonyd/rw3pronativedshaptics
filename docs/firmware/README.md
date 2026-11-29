@@ -169,8 +169,8 @@ The [preceding combined validation](validation/20261128-usb-arrivals.json)
 covers 30 contracts: two fresh USB stages and 28 audited report reuses,
 not 30 reruns. It retains and freshly reconciles the separate USB0 base
 stage and its original provenance. Its earlier independent-clock/cancel
-boundaries are narrowed by the new stage; connected reset, continuous
-foreground integration and independent elapsed-time output stop remain open.
+boundaries are narrowed by later stages; connected reset, further input-path
+coverage and independent elapsed-time output stop remain open.
 
 The [preceding 2026-11-28 calibration-time suite validation](validation/20261128-calibration-time.json) covers
 28 contracts: one fresh normal/optimized calibration-time stage and 27 audited

@@ -78,10 +78,12 @@ USB setup/authentication, full boot, RF acquisition/clock behavior and physical
 motor response remain open. A source-drain silence frame is not an independent
 elapsed-time motor-stop proof under a blocked foreground/masked interrupt.
 
-The module still uses simulator-only code/RAM addresses. The single-slot DSP mailbox can skip a producer while ready; source PCM
+The module still uses simulator-only code/RAM addresses. The single-slot DSP
+mailbox can skip a producer while ready; source PCM
 equality on the headset path is not a proof of complete DSP input coverage or
 waveform fidelity. Its ingestion/overload accounting remains a separate task.
-Runtime selectors are fixture memory controls, not a new controller USB command. No loadable firmware
+Runtime selectors are fixture memory controls, not a new controller USB
+command. No loadable firmware
 or safe flash/RAM placement follows from successful replay. Resident bootloader
 acceptance and verified recovery are still absent.
 
