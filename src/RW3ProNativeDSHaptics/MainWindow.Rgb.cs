@@ -21,15 +21,11 @@ public partial class MainWindow
 {
     private PadArt? _rgbArt;
     private Color _rgbC1 = Color.FromRgb(0x00, 0xFF, 0x00), _rgbC2 = Color.FromRgb(0x00, 0xA2, 0xFF);
-    private int _rgbSlot = 1;
     private ChromaEffect _lastNonOffRgbEffect = ChromaEffect.Spectrum;
 
     private readonly DispatcherTimer _rgbDemoTimer = new() { Interval = TimeSpan.FromMilliseconds(33) };
     private readonly Random _rgbRandom = new();
-    private double _demoTime, _starLevel;
-    private Color _starColor = Colors.White, _breathRandom = Colors.White;
-    private long _rgbReactiveAt = long.MinValue / 2;
-    private int _breathCycle = -1;
+    private double _demoTime;
 
     private static readonly (string Hex, string Name)[] RgbPalette =
     [
@@ -57,11 +53,13 @@ public partial class MainWindow
         _rgbUpdating = true;
         try
         {
-            if (!Enum.IsDefined(_settings.RgbEffect)) _settings.RgbEffect = ChromaEffect.Spectrum;
+            // Breathing, Reactive, Starlight: the pad accepts them but its firmware shows nothing (Breathing's level source
+            // 0x2C7E8 returns 0; nothing starts Reactive / Starlight LEDs; E-20261129-95..97)
+            if (!Enum.IsDefined(_settings.RgbEffect) || _settings.RgbEffect is ChromaEffect.Breathing or ChromaEffect.Reactive or ChromaEffect.Starlight)
+                _settings.RgbEffect = ChromaEffect.Spectrum;
             _rgbC1 = ToColor(ParseHexColor(_settings.RgbColor1Hex, (0, 255, 0)));
             _rgbC2 = ToColor(ParseHexColor(_settings.RgbColor2Hex, (0, 162, 255)));
             RgbBrightnessSlider.Value = Math.Clamp(_settings.RgbBrightnessPercent, 0, 100);
-            (_settings.RgbBreathingMode switch { 0 => RgbModeRandom, 2 => RgbMode2Color, _ => RgbMode1Color }).IsChecked = true;
             (Math.Clamp(_settings.RgbSpeed, 1, 3) switch { 1 => RgbSpeed1, 3 => RgbSpeed3, _ => RgbSpeed2 }).IsChecked = true;
             RgbSaveToProfileCheck.IsChecked = _settings.RgbSaveToPad;
             if (_settings.RgbEffect != ChromaEffect.Off) _lastNonOffRgbEffect = _settings.RgbEffect;
@@ -85,9 +83,6 @@ public partial class MainWindow
     {
         ChromaEffect.Static => RgbEffStatic,
         ChromaEffect.Wave => RgbEffWave,
-        ChromaEffect.Breathing => RgbEffBreathing,
-        ChromaEffect.Reactive => RgbEffReactive,
-        ChromaEffect.Starlight => RgbEffStarlight,
         _ => RgbEffSpectrum
     };
 
@@ -108,16 +103,12 @@ public partial class MainWindow
         }
     }
 
-    private Color SlotColor => _rgbSlot == 2 ? _rgbC2 : _rgbC1;
-
     private static string EffectName(ChromaEffect e) => e switch
     {
         ChromaEffect.Static => "Sabit",
         ChromaEffect.Breathing => "Nefes",
         ChromaEffect.Spectrum => "Spektrum",
         ChromaEffect.Wave => "Dalga",
-        ChromaEffect.Starlight => "Yıldız",
-        ChromaEffect.Reactive => "Tepkili",
         _ => "Kapalı"
     };
 
@@ -126,9 +117,7 @@ public partial class MainWindow
         ChromaEffect.Static => "Seçtiğin renk sürekli yanar.",
         ChromaEffect.Breathing => "Işık yavaşça yanıp söner.",
         ChromaEffect.Spectrum => "Bütün renkler arasında yavaşça döner.",
-        ChromaEffect.Wave => "Renkler akar. Kolda tek ışık olduğu için Spektrum'a benzer görünür.",
-        ChromaEffect.Starlight => "Rastgele anlarda kısa ışıltılar.",
-        ChromaEffect.Reactive => "Bir tuşa basınca yanar, sonra söner. Soldaki kola tıklayarak dene.",
+        ChromaEffect.Wave => "Renkler RAZER yazısının harfleri üzerinde akar.",
         _ => ""
     };
 
@@ -139,38 +128,26 @@ public partial class MainWindow
         var eff = _settings.RgbEffect;
         bool on = eff != ChromaEffect.Off;
         var shown = on ? eff : _lastNonOffRgbEffect;
-        int mode = _settings.RgbBreathingMode;
 
         RgbSettingsPanel.IsEnabled = on;
         RgbSettingsPanel.Opacity = on ? 1 : 0.45;
 
-        bool hasMode = shown is ChromaEffect.Breathing or ChromaEffect.Starlight;
-        bool twoColors = hasMode && mode == 2;
-        bool needsColor = shown is ChromaEffect.Static or ChromaEffect.Reactive || (hasMode && mode is 1 or 2);
-        RgbColorModePanel.Visibility = hasMode ? Visibility.Visible : Visibility.Collapsed;
-        RgbColorsPanel.Visibility = needsColor ? Visibility.Visible : Visibility.Collapsed;
-        RgbSlotBox.Visibility = twoColors ? Visibility.Visible : Visibility.Collapsed;
-        RgbSpeedPanel.Visibility = shown is ChromaEffect.Wave or ChromaEffect.Reactive or ChromaEffect.Starlight ? Visibility.Visible : Visibility.Collapsed;
-        RgbColorTitle.Text = twoColors ? "Renk seç" : "Renk";
+        RgbColorsPanel.Visibility = shown == ChromaEffect.Static ? Visibility.Visible : Visibility.Collapsed;
+        RgbSpeedPanel.Visibility = shown == ChromaEffect.Wave ? Visibility.Visible : Visibility.Collapsed;
         RgbEffectHint.Text = EffectHint(shown);
 
         bool prev = _rgbUpdating;
         _rgbUpdating = true;
         try
         {
-            if (!twoColors && _rgbSlot == 2) { _rgbSlot = 1; RgbSlot1.IsChecked = true; }
-            var c = SlotColor;
-            RgbRSlider.Value = c.R; RgbGSlider.Value = c.G; RgbBSlider.Value = c.B;
-            string hex = Hex(c);
+            RgbRSlider.Value = _rgbC1.R; RgbGSlider.Value = _rgbC1.G; RgbBSlider.Value = _rgbC1.B;
+            string hex = Hex(_rgbC1);
             foreach (var sw in RgbSwatchPanel.Children.OfType<RadioButton>())
                 sw.IsChecked = string.Equals(sw.Tag as string, hex, StringComparison.OrdinalIgnoreCase);
         }
         finally { _rgbUpdating = prev; }
-        RgbColor1Dot.Fill = new SolidColorBrush(_rgbC1);
-        RgbColor2Dot.Fill = new SolidColorBrush(_rgbC2);
 
-        string detail = hasMode ? (mode switch { 0 => " · rastgele renk", 2 => " · iki renk", _ => "" }) : "";
-        RgbPreviewTitle.Text = on ? $"{EffectName(eff)}{detail} · parlaklık %{_settings.RgbBrightnessPercent}" : "Kapalı";
+        RgbPreviewTitle.Text = on ? $"{EffectName(eff)} · parlaklık %{_settings.RgbBrightnessPercent}" : "Kapalı";
     }
 
     private void RgbPower_Changed(object sender, RoutedEventArgs e)
@@ -192,7 +169,7 @@ public partial class MainWindow
     /// <summary>Shortcut: next effect (turns the light on if it was off).</summary>
     private void CycleRgbEffect()
     {
-        ChromaEffect[] order = [ChromaEffect.Spectrum, ChromaEffect.Wave, ChromaEffect.Breathing, ChromaEffect.Starlight, ChromaEffect.Reactive, ChromaEffect.Static];
+        ChromaEffect[] order = [ChromaEffect.Spectrum, ChromaEffect.Wave, ChromaEffect.Static];
         var current = _settings.RgbEffect == ChromaEffect.Off ? _lastNonOffRgbEffect : _settings.RgbEffect;
         var next = order[(Array.IndexOf(order, current) + 1) % order.Length];
         EffectRadio(next).IsChecked = true;
@@ -213,22 +190,11 @@ public partial class MainWindow
     private void RgbOption_Changed(object sender, RoutedEventArgs e)
     {
         if (!_initialized || _rgbUpdating) return;
-        _settings.RgbBreathingMode = RgbModeRandom.IsChecked == true ? 0 : RgbMode2Color.IsChecked == true ? 2 : 1;
         _settings.RgbSpeed = RgbSpeed1.IsChecked == true ? 1 : RgbSpeed3.IsChecked == true ? 3 : 2;
         ScheduleSaveAndApplyRgb(immediate: true);
     }
 
-    private void RgbSlot_Checked(object sender, RoutedEventArgs e)
-    {
-        if (!_initialized || _rgbUpdating) return;
-        _rgbSlot = RgbSlot2.IsChecked == true ? 2 : 1;
-        UpdateRgbPreviewUi();
-    }
-
-    private void SetSlotColor(Color c)
-    {
-        if (_rgbSlot == 2) _rgbC2 = c; else _rgbC1 = c;
-    }
+    private void SetSlotColor(Color c) => _rgbC1 = c;
 
     private void RgbSwatch_Click(object sender, RoutedEventArgs e)
     {
@@ -323,10 +289,6 @@ public partial class MainWindow
         _rgbDemoTimer.Start();
     }
 
-    /// <summary>Reactive: a click on the demo or a button on the pad lights it up.</summary>
-    private void RgbDemo_Click(object sender, System.Windows.Input.MouseButtonEventArgs e) => _rgbReactiveAt = Environment.TickCount64;
-    private void RgbDemoPadPressed() => _rgbReactiveAt = Environment.TickCount64;
-
     private static readonly Color UnlitWordmark = Color.FromRgb(0x4A, 0x50, 0x5A);
 
     private void RgbDemo_Tick(object? sender, EventArgs e)
@@ -354,31 +316,6 @@ public partial class MainWindow
             case ChromaEffect.Static: return _rgbC1;
             case ChromaEffect.Spectrum: return Hue(_demoTime * 0.12 * speed);
             case ChromaEffect.Wave: return Hue(_demoTime * 0.25 * speed);
-            case ChromaEffect.Breathing:
-            {
-                double phase = _demoTime / 4.0;
-                int cycle = (int)Math.Floor(phase);
-                if (cycle != _breathCycle) { _breathCycle = cycle; _breathRandom = Hue(_rgbRandom.NextDouble()); }
-                double level = Math.Pow(Math.Sin(Math.PI * (phase - cycle)), 2);
-                var baseColor = _settings.RgbBreathingMode switch { 0 => _breathRandom, 2 => cycle % 2 == 0 ? _rgbC1 : _rgbC2, _ => _rgbC1 };
-                return Scale(baseColor, level);
-            }
-            case ChromaEffect.Reactive:
-            {
-                double age = (Environment.TickCount64 - _rgbReactiveAt) / 1000.0;
-                double level = age < 0 ? 0 : Math.Max(0, 1 - age / (0.9 / speed));
-                return Scale(_rgbC1, level);
-            }
-            case ChromaEffect.Starlight:
-            {
-                if (_starLevel <= 0.02 && _rgbRandom.NextDouble() < 0.03 * speed)
-                {
-                    _starLevel = 1;
-                    _starColor = _settings.RgbBreathingMode switch { 0 => Hue(_rgbRandom.NextDouble()), 2 => _rgbRandom.Next(2) == 0 ? _rgbC1 : _rgbC2, _ => _rgbC1 };
-                }
-                _starLevel = Math.Max(0, _starLevel - 0.03 * speed);
-                return Scale(_starColor, _starLevel);
-            }
             default: return _rgbC1;
         }
     }

@@ -338,8 +338,7 @@
             </StackPanel>
           </DockPanel>
           <Viewbox Grid.Row="1" Margin="28,10,28,6" Stretch="Uniform" MaxWidth="560">
-            <Border x:Name="RgbPadHost" Background="Transparent" Cursor="Hand" MouseLeftButtonDown="RgbDemo_Click"
-                    ToolTip="Önizleme. Tepkili efektte buraya tıkla ya da koldaki bir tuşa bas."/>
+            <Border x:Name="RgbPadHost" Background="Transparent"/>
           </Viewbox>
           <TextBlock Grid.Row="2" Style="{StaticResource Hint}" Margin="24,0,24,20" HorizontalAlignment="Center" TextAlignment="Center"
                      Text="Kolun ışığı ortadaki RAZER yazısı. Önizleme, kolda göreceğin gibi oynar."/>
@@ -362,45 +361,13 @@
               <TextBlock Text="Efekt" FontWeight="SemiBold" Margin="0,0,0,8"/>
               <UniformGrid Columns="3" Margin="0,0,-8,0">
                 <RadioButton x:Name="RgbEffStatic" GroupName="RgbEffect" Tag="Static" Style="{StaticResource Tile}" Content="Sabit" Checked="RgbEffect_Checked"/>
-                <RadioButton x:Name="RgbEffBreathing" GroupName="RgbEffect" Tag="Breathing" Style="{StaticResource Tile}" Content="Nefes" Checked="RgbEffect_Checked"/>
                 <RadioButton x:Name="RgbEffSpectrum" GroupName="RgbEffect" Tag="Spectrum" Style="{StaticResource Tile}" Content="Spektrum" Checked="RgbEffect_Checked"/>
                 <RadioButton x:Name="RgbEffWave" GroupName="RgbEffect" Tag="Wave" Style="{StaticResource Tile}" Content="Dalga" Checked="RgbEffect_Checked"/>
-                <RadioButton x:Name="RgbEffStarlight" GroupName="RgbEffect" Tag="Starlight" Style="{StaticResource Tile}" Content="Yıldız" Checked="RgbEffect_Checked"/>
-                <RadioButton x:Name="RgbEffReactive" GroupName="RgbEffect" Tag="Reactive" Style="{StaticResource Tile}" Content="Tepkili" Checked="RgbEffect_Checked"/>
               </UniformGrid>
               <TextBlock x:Name="RgbEffectHint" Style="{StaticResource Hint}" Margin="0,0,0,18" Text="Bütün renkler arasında yavaşça döner."/>
 
-              <StackPanel x:Name="RgbColorModePanel" Margin="0,0,0,18">
-                <TextBlock Text="Renkler" FontWeight="SemiBold" Margin="0,0,0,8"/>
-                <Border Style="{StaticResource SegBox}">
-                  <StackPanel Orientation="Horizontal">
-                    <RadioButton x:Name="RgbMode1Color" Content="Tek renk" GroupName="RgbColorMode" Style="{StaticResource Seg}" IsChecked="True" Checked="RgbOption_Changed"/>
-                    <RadioButton x:Name="RgbMode2Color" Content="İki renk" GroupName="RgbColorMode" Style="{StaticResource Seg}" Checked="RgbOption_Changed"/>
-                    <RadioButton x:Name="RgbModeRandom" Content="Rastgele" GroupName="RgbColorMode" Style="{StaticResource Seg}" Checked="RgbOption_Changed"/>
-                  </StackPanel>
-                </Border>
-              </StackPanel>
-
               <StackPanel x:Name="RgbColorsPanel" Margin="0,0,0,18">
-                <DockPanel Margin="0,0,0,8">
-                  <Border x:Name="RgbSlotBox" DockPanel.Dock="Right" Style="{StaticResource SegBox}" Padding="2" Margin="0,-4,0,0">
-                    <StackPanel Orientation="Horizontal">
-                      <RadioButton x:Name="RgbSlot1" GroupName="RgbSlot" Style="{StaticResource Seg}" IsChecked="True" Checked="RgbSlot_Checked">
-                        <StackPanel Orientation="Horizontal">
-                          <Ellipse x:Name="RgbColor1Dot" Width="10" Height="10" Fill="#00FF00" Margin="0,0,6,0" VerticalAlignment="Center"/>
-                          <TextBlock Text="1."/>
-                        </StackPanel>
-                      </RadioButton>
-                      <RadioButton x:Name="RgbSlot2" GroupName="RgbSlot" Style="{StaticResource Seg}" Checked="RgbSlot_Checked">
-                        <StackPanel Orientation="Horizontal">
-                          <Ellipse x:Name="RgbColor2Dot" Width="10" Height="10" Fill="#00A2FF" Margin="0,0,6,0" VerticalAlignment="Center"/>
-                          <TextBlock Text="2."/>
-                        </StackPanel>
-                      </RadioButton>
-                    </StackPanel>
-                  </Border>
-                  <TextBlock x:Name="RgbColorTitle" Text="Renk" FontWeight="SemiBold"/>
-                </DockPanel>
+                <TextBlock Text="Renk" FontWeight="SemiBold" Margin="0,0,0,8"/>
                 <WrapPanel x:Name="RgbSwatchPanel" Margin="0,0,-6,0"/>
                 <Button x:Name="RgbCustomToggle" Style="{StaticResource GhostBtn}" HorizontalAlignment="Left" Margin="-8,2,0,0" Content="Özel renk…" Click="RgbCustomToggle_Click"/>
                 <Border x:Name="RgbCustomPanel" Background="#0F1829" CornerRadius="10" Padding="12,10" Margin="0,6,0,0" Visibility="Collapsed">

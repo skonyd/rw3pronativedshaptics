@@ -2268,10 +2268,11 @@ SpectralContracts.Run(Check);
     bool shapes = offArgs.AsSpan().SequenceEqual(new byte[] { 0x00, 0x05, 0x00, 0x00, 0x00, 0x00 })
         && staticArgs.AsSpan().SequenceEqual(new byte[] { 0x02, 0x05, 0x0D, 0x08, 0x01, 0x01, 0x12, 0x34, 0x56 })
         && specArgs.AsSpan().SequenceEqual(new byte[] { 0x03, 0x05, 0x03, 0x00, 0x00, 0x00 })
-        && waveArgs.AsSpan().SequenceEqual(new byte[] { 0x00, 0x05, 0x04, 0x02, 0x02, 0x00 })   // p2 = speed, 2 by default
-        && WolverineLightingAndBattery.BuildEffectArgs(ChromaEffect.Reactive, (1, 2, 3), speed: 3).AsSpan().SequenceEqual(new byte[] { 0x00, 0x05, 0x05, 0x00, 0x03, 0x01, 1, 2, 3 })
-        && WolverineLightingAndBattery.BuildEffectArgs(ChromaEffect.Starlight, (1, 2, 3), breathingMode: 0, speed: 1).AsSpan().SequenceEqual(new byte[] { 0x00, 0x05, 0x07, 0x00, 0x01, 0x00 })
-        && WolverineLightingAndBattery.BuildEffectArgs(ChromaEffect.Starlight, (1, 2, 3), (4, 5, 6), breathingMode: 2, speed: 9).AsSpan().SequenceEqual(new byte[] { 0x00, 0x05, 0x07, 0x00, 0x03, 0x02, 1, 2, 3, 4, 5, 6 })
+        && waveArgs.AsSpan().SequenceEqual(new byte[] { 0x00, 0x05, 0x04, 70, 0x02, 0x00 })   // p1 = ticks per step (medium 70), p2 = direction
+        && WolverineLightingAndBattery.BuildEffectArgs(ChromaEffect.Wave, (0, 0, 0), waveDirection: 1, speed: 3).AsSpan().SequenceEqual(new byte[] { 0x00, 0x05, 0x04, 35, 0x01, 0x00 })
+        && WolverineLightingAndBattery.BuildEffectArgs(ChromaEffect.Reactive, (1, 2, 3), speed: 3).AsSpan().SequenceEqual(new byte[] { 0x00, 0x05, 0x05, 0x03, 0x03, 0x01, 1, 2, 3 })
+        && WolverineLightingAndBattery.BuildEffectArgs(ChromaEffect.Starlight, (1, 2, 3), breathingMode: 0, speed: 1).AsSpan().SequenceEqual(new byte[] { 0x00, 0x05, 0x07, 0x01, 0x01, 0x00 })
+        && WolverineLightingAndBattery.BuildEffectArgs(ChromaEffect.Starlight, (1, 2, 3), (4, 5, 6), breathingMode: 2, speed: 9).AsSpan().SequenceEqual(new byte[] { 0x00, 0x05, 0x07, 0x03, 0x03, 0x02, 1, 2, 3, 4, 5, 6 })
         && breath2Args.AsSpan().SequenceEqual(new byte[] { 0x00, 0x05, 0x02, 0x02, 0x00, 0x02, 10, 20, 30, 40, 50, 60 })
         && brightArgs.AsSpan().SequenceEqual(new byte[] { 0x01, 0x05, 0xFF });
     bool gipValid = gipPkt.Length == 60 && gipPkt[1] == 0x42 && gipPkt[5] == 3 && gipPkt[6] == 0x0F && gipPkt[7] == 0x04

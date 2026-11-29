@@ -6,12 +6,14 @@ namespace RW3ProNativeDSHaptics;
 public enum ChromaEffect : byte
 {
     Off = 0x00,
+    /// <summary>Accepted, but the firmware's brightness source for it (0x2C7E8) always returns 0: it stays dark
+    /// (E-20261129-95/96). Not offered in the UI.</summary>
     Breathing = 0x02,
     Spectrum = 0x03,
     Wave = 0x04,
-    /// <summary>Lights up where a button is pressed, then fades (one colour, speed 1..3).</summary>
+    /// <summary>Accepted (p1 1..3), but nothing in the firmware starts its LEDs: shows nothing (E-20261129-97). Not in the UI.</summary>
     Reactive = 0x05,
-    /// <summary>Random twinkles (random, one or two colours, speed 1..3).</summary>
+    /// <summary>Accepted (p1 1..3), but nothing in the firmware starts its LEDs: shows nothing (E-20261129-97). Not in the UI.</summary>
     Starlight = 0x07,
     Static = 0x0D
 }
@@ -78,18 +80,20 @@ public static class WolverineLightingAndBattery
             ChromaEffect.Off => [profile, ZoneLogo, (byte)ChromaEffect.Off, 0x00, 0x00, 0x00],
             ChromaEffect.Static => [profile, ZoneLogo, (byte)ChromaEffect.Static, 0x08, 0x01, 0x01, color1.R, color1.G, color1.B],
             ChromaEffect.Spectrum => [profile, ZoneLogo, (byte)ChromaEffect.Spectrum, 0x00, 0x00, 0x00],
-            // RAZER_COMMANDS.md (handler 0x2F700): Wave p1 = direction 1/2, p2 = speed (2 = Synapse's default);
-            // Reactive and Starlight p2 = speed 1..3; Starlight's colour count as Breathing's (0 random, 1, 2).
+            // Read from Dev2FW (E-20261129-96). Validator 0x2B4F4: Wave p2 must be 1/2, Reactive and Starlight p1 1..3.
+            // Steady renderer 0x301A4: Wave p1 = ticks per step (30 steps per cycle, larger = slower), p2 = direction
+            // (1 one way, else the other). Until 2026-11-29 direction went in p1 and speed in p2: the wave ran at 1-2
+            // ticks per step and "fast" (3) was refused. Reactive / Starlight had speed in p2 and 0 in p1: refused.
             ChromaEffect.Wave => [
                 profile, ZoneLogo, (byte)ChromaEffect.Wave,
-                (byte)Math.Clamp(waveDirection, 1, 2), Speed(speed), 0x00
+                WaveInterval(speed), (byte)Math.Clamp(waveDirection, 1, 2), 0x00
             ],
-            ChromaEffect.Reactive => [profile, ZoneLogo, (byte)ChromaEffect.Reactive, 0x00, Speed(speed), 0x01, color1.R, color1.G, color1.B],
+            ChromaEffect.Reactive => [profile, ZoneLogo, (byte)ChromaEffect.Reactive, Speed(speed), Speed(speed), 0x01, color1.R, color1.G, color1.B],
             ChromaEffect.Starlight => breathingMode switch
             {
-                0 => [profile, ZoneLogo, (byte)ChromaEffect.Starlight, 0x00, Speed(speed), 0x00],
-                2 => [profile, ZoneLogo, (byte)ChromaEffect.Starlight, 0x00, Speed(speed), 0x02, color1.R, color1.G, color1.B, color2.R, color2.G, color2.B],
-                _ => [profile, ZoneLogo, (byte)ChromaEffect.Starlight, 0x00, Speed(speed), 0x01, color1.R, color1.G, color1.B]
+                0 => [profile, ZoneLogo, (byte)ChromaEffect.Starlight, Speed(speed), Speed(speed), 0x00],
+                2 => [profile, ZoneLogo, (byte)ChromaEffect.Starlight, Speed(speed), Speed(speed), 0x02, color1.R, color1.G, color1.B, color2.R, color2.G, color2.B],
+                _ => [profile, ZoneLogo, (byte)ChromaEffect.Starlight, Speed(speed), Speed(speed), 0x01, color1.R, color1.G, color1.B]
             },
             ChromaEffect.Breathing => breathingMode switch
             {
@@ -102,6 +106,9 @@ public static class WolverineLightingAndBattery
     }
 
     private static byte Speed(int speed) => (byte)Math.Clamp(speed, 1, 3);
+
+    /// <summary>Wave: renderer ticks per colour step for slow / medium / fast.</summary>
+    public static byte WaveInterval(int speed) => Math.Clamp(speed, 1, 3) switch { 1 => 120, 3 => 35, _ => 70 };
 
     /// <summary>Builds the argument payload for Class 0x0F Cmd 0x04 (Set Brightness): [profile, zone 0x05, brightness 0..255].</summary>
     public static byte[] BuildBrightnessArgs(byte brightness, byte profile = 0)
@@ -144,6 +151,9 @@ public static class WolverineLightingAndBattery
         }
         if (mode == WolverineControllerMode.Xbox)
         {
+            // direct mode: only the elevated RW3 opens the pad's pipe; a non-elevated one cannot reach the pad at all
+            if (!WinUsbGipTransport.Shared.IsOpen && !Environment.IsPrivilegedProcess && WinUsbGipTransport.DevicePresent())
+                return (false, "RW3 kola bağlı değil: kolu yalnızca yönetici olarak çalışan RW3 sürebilir. RW3'ü kapatıp yeniden aç.");
             var sender = GipPacketSender;
             if (sender == null)
                 return (false, "Xbox modu GIP taşıyıcısı hazır değil.");

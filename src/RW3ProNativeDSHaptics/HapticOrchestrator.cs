@@ -187,6 +187,14 @@ public sealed class HapticOrchestrator
         if (UseXboxGameBridge)
         {
             var plan = Plan();
+            // Not elevated and the pad not seen: still hand over to the elevated RW3 when that needs no UAC prompt. Only it
+            // drives the pad in direct mode and it retries every 10 s, while this copy never retries (each try could ask
+            // for UAC). 2026-11-29: a reinstall relaunched RW3 non-elevated while the adapter was away; it gave up, and RGB,
+            // remaps and shortcuts stayed dead with the pad back (E-20261129-94).
+            if (AudioRoute is not (WolverineMode.Xbox or WolverineMode.Pc) && !VirtualDualSenseBridge.IsElevated &&
+                await Task.Run(() => ElevatedLaunchTask.Query()) == ElevatedLaunchTask.TaskState.Ready &&
+                RestartElevated(App.StartVirtualDualSenseArg))
+                return false;
             if (AudioRoute is not (WolverineMode.Xbox or WolverineMode.Pc))
                 throw new InvalidOperationException("Wolverine bulunamadı; kolu bağla.");
             if (!VirtualDualSenseBridge.IsElevated)
