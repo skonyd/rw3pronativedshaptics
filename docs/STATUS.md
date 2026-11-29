@@ -1,6 +1,6 @@
 # Current status (single source of truth)
 
-Updated 2026-11-28. For the work history and next steps when switching AI tools, see [HANDOFF.md](HANDOFF.md). This page replaces reading the dated reports in order; they stay as history
+Updated 2026-11-29. For the work history and next steps when switching AI tools, see [HANDOFF.md](HANDOFF.md). This page replaces reading the dated reports in order; they stay as history
 (see [docs/README.md](README.md)). When something changes, update this page in the same commit.
 
 ## Desktop app additions (2026-11-22)
@@ -116,9 +116,21 @@ completion through IRQ28 into the PCM ring during the original
 calibration wait. It checks wrapping, masked completion and recovery
 after a short packet. The single-descriptor fixture rejects a second
 arrival before rearm. Normal, optimized and suite-stage reports match.
-USB negotiation, physical timing, I²S FIFO pacing during the same wait
-and independent elapsed-time motor stop remain open.
-The [latest combined validation](firmware/validation/20261128-usb-arrivals.json),
+That base stage leaves negotiation, physical timing and independent stop open.
+The [cancellation/timeline extension](firmware/USB_RECOVERY_AND_TIMELINE.md)
+now executes original cancel/class/rearm recovery and independent USB arrivals
+plus 48 kHz DMA word deadlines during tracked CPU waits. Nine cancellation
+scenes run on stock/disabled instances, plus five rejection controls. Active
+stream cancellation rearms immediately; closing gates stops reception. Recovery
+after a full-MPS completion is explicitly requested by the harness. Six timed
+streams cover phases, USB masking and pause/repriming, with six invalid schedule
+controls. All accepted PCM drains unchanged; loss remains visible. Disabled
+hooks consume CPU time, so the new comparison proves PCM/ring/descriptor
+equality and reports timing differences, not equal all-RAM/timing state.
+The [latest combined validation](firmware/validation/20261129-usb-timeline.json)
+covers 32 contracts: two fresh normal/optimized stages and 30 audited report
+reuses, not 32 fresh executions. No whole-device/flashable claim follows.
+The [preceding combined validation](firmware/validation/20261128-usb-arrivals.json),
 2026-11-28, covers 30 stage contracts: two fresh USB stages with identical
 normal/optimized reports, plus 28 unchanged reports reused after
 input/source/import/runtime/report-hash checks. These are not 30 fresh runs.
@@ -444,9 +456,13 @@ These original boundaries are retained, not silently repaired in the model.
 Both fresh USB stages match normal/optimized reports. Combined DMA/Sensa
 runs still supply USB at I2S boundaries; independent wait-time arrivals
 are tested separately. Configured state/priorities/readiness are fixtures.
-One independent USB/I2S/FIFO timeline, endpoint cancel/reset recovery,
-all-CPU timing, elapsed-time output stop, console authentication, full
-boot and safe flash/recovery remain open. No hardware firmware was written.
+The new independent timeline covers USB and word-paced DMA during original
+waits, including original IRQs, drain and reprime. The foreground publisher
+is intentionally stalled there; the older active Sensa runs retain their
+separate boundary schedule. Connected EPSKIP/reset recovery, continuous
+foreground publication on the new timeline, all-CPU timing, elapsed-time
+output stop, console authentication, full boot and safe flash/recovery remain
+open. No hardware firmware was written.
 
 Current desktop verification (2026-11-27): main `5ff0450`, CI
 `45876635460`, passes 585 contracts, WPF and the package job. The release

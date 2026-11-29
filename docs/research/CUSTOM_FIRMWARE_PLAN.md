@@ -78,7 +78,8 @@ memory: the TX branch, the foreground call and the scatter-to-main pointer.
 Its test addresses have no verified allocation on the controller.
 The application spans 0x8000–0x37800. Its largest uniform span is
 734 zero bytes between the vector content and reset code, compared with
-2,906 bytes of linked replay text including simulator gaps. Fill bytes may
+2,906 bytes in the early linked worker. The current publication module is
+6,206 bytes including simulator gaps (hash pinned in the latest validation). Fill bytes may
 be reserved. The stock scatter table ends its RAM allocations at 0x20013D28
 and the initial stack pointer is 0x20027FF8. Their distance alone does not
 prove safe space under stack, DMA and runtime usage.
@@ -107,6 +108,11 @@ acquisition and clock behavior remain open. Use the executable
 for stock and candidate comparisons, and the experiment log for its
 explicit fixture boundaries.
 
+The [2026-11-29 USB cancellation and independent-deadline replay](../firmware/USB_RECOVERY_AND_TIMELINE.md)
+adds receive recovery and USB/word-paced DMA during CPU waits. It does not
+prove continuous foreground operation, connected reset or independent motor
+stop. The replay module still lives at simulator-only 0x00100000 with private
+RAM allocations; no safe real-device placement follows from these tests.
 G2 remains open until a bounded application image is assembled and verified.
 The package-level checksum evidence leaves resident bootloader acceptance and
 recovery after application failure open.

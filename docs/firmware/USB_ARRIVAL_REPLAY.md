@@ -119,10 +119,12 @@ audits; stage counts are not a whole-device completion percentage.
 
 ## Remaining work
 
-Combine independent USB arrivals with actual I2S FIFO/DMA pacing and
-foreground stalls on one timeline; preserve losses/underruns and admit no
-fabricated packets. Validate independent elapsed-time motor stop, endpoint
-cancel/recovery and bus reset rather than treating busy flags as success.
+The [2026-11-29 extension](USB_RECOVERY_AND_TIMELINE.md) combines independent
+USB and supplied 48k DMA word deadlines during original CPU waits, retaining
+losses/underruns. It executes original disconnected-endpoint cancel/rearm;
+active cancellation is not stop. Connected EPSKIP/bus reset, continuous
+foreground DSP publication on that timeline, physical FIFO timing and
+independent elapsed-time motor stop remain open.
 Physical clocks, ADC/radio behavior, full boot, console authentication,
 bootloader image acceptance, image placement and safe hardware recovery
 remain unverified. Neither whole-device equivalence nor a flashable image

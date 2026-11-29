@@ -1,6 +1,6 @@
 # Handoff: where the work stands (for any AI tool)
 
-Updated 2026-11-28. Start here when you pick the project up in a new tool (Claude, Codex, Gemini/Antigravity,
+Updated 2026-11-29. Start here when you pick the project up in a new tool (Claude, Codex, Gemini/Antigravity,
 Cursor…). This page says **what was done, where it lives, what phase we are in and what comes next**. Rules stay
 in [AGENTS.md](../AGENTS.md); behaviour facts in [STATUS.md](STATUS.md); every test and its result in
 [research/EXPERIMENTS.md](research/EXPERIMENTS.md). Update this page when the phase changes.
@@ -330,8 +330,17 @@ Their arrivals still follow I2S boundaries; independent wait-time arrivals
 are checked separately. Both USB stages are freshly tested under normal/-O
 and the base result matches its committed record. Latest combined validation
 covers 30 contracts: two fresh USB stages and 28 audited report reuses.
-Next connect independent USB and I²S/FIFO pacing on one timeline, model
-endpoint cancel/reset recovery and validate independent elapsed-time stop. ADC readiness is still count-supplied;
+E-20261129-160/161 adds [original cancel/rearm and independent word timing](firmware/USB_RECOVERY_AND_TIMELINE.md).
+Nine cancel scenes run on stock/disabled plus five guards; active cancellation
+rearms, gated stop stays idle, full-MPS recovery needs an explicit cancel.
+Six independent USB/48k DMA streams execute during original waits/IRQs,
+covering phase, two mask-release races, pause and reprime. Their accepted
+PCM, complete ring/cursors and descriptor choices match; disabled-hook time
+overhead is reported, not normalized. Foreground DSP publishing is deliberately
+stalled in this new stage. Both fresh stages match normal/-O; latest validation
+covers 32 contracts: two fresh and 30 audited unchanged report reuses.
+Next model connected EPSKIP/bus reset, continuous foreground publication on
+this timeline and independent elapsed-time stop. ADC readiness is still count-supplied;
 physical clocks, simultaneous sequence priority and real conversion timing
 remain open. Retain all GPIO events, including NACK reassertions. Images
 are unchanged and simulator-only; no flash.

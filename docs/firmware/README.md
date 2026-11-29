@@ -152,11 +152,19 @@ covers this one stage in normal, optimized and suite-runner modes.
 
 The [extended USB-arrival stage](USB_ARRIVAL_REPLAY.md) adds strict
 capacity/completion controls, 64 recorded packets to I2S and original
-USB-to-DMA/Sensa acceptance. The [latest combined validation](validation/20261128-usb-arrivals.json)
+USB-to-DMA/Sensa acceptance. The [cancel and independent timeline extension](USB_RECOVERY_AND_TIMELINE.md)
+adds nine original cancellation scenes on stock/disabled, five descriptor
+guards and six USB/48k DMA streams during original waits. Mask-release losses
+and disabled-hook CPU overhead remain visible; this is not all-CPU timing
+or a new autonomous foreground/Sensa run. The [latest validation](validation/20261129-usb-timeline.json)
+covers 32 contracts: two fresh normal/-O stages and 30 audited report reuses,
+not 32 reruns. Connected EPSKIP/reset and elapsed-time output stop remain open.
+The [preceding combined validation](validation/20261128-usb-arrivals.json)
 covers 30 contracts: two fresh USB stages and 28 audited report reuses,
 not 30 reruns. It retains and freshly reconciles the separate USB0 base
-stage and its original provenance. Independent USB/I2S pacing, endpoint
-reset/cancel recovery and elapsed-time output stop remain open.
+stage and its original provenance. Its earlier independent-clock/cancel
+boundaries are narrowed by the new stage; connected reset, continuous
+foreground integration and independent elapsed-time output stop remain open.
 
 The [preceding 2026-11-28 calibration-time suite validation](validation/20261128-calibration-time.json) covers
 28 contracts: one fresh normal/optimized calibration-time stage and 27 audited

@@ -223,8 +223,16 @@ to [EXPERIMENTS.md](EXPERIMENTS.md).
   pass; combined streams still schedule USB at I2S boundaries. Both new
   USB stages match normal/-O; the base result is reconciled unchanged.
   See [Extended USB scope](../firmware/USB_ARRIVAL_REPLAY.md).
-  Next integrate independent USB/I²S FIFO pacing on one timeline, cover
-  endpoint cancel/reset recovery, derive
+  E-20261129-160/161 executes original cancellation/class/rearm without host
+  busy-flag patches: active stream cancellation rearms; gated stop stays idle;
+  full-MPS recovery needs an explicit harness cancel. Five invalid descriptor
+  controls reject. Six independent USB/48k word-paced DMA streams during
+  original waits/IRQs preserve accepted PCM, expose mask-release losses and
+  cover pause/repriming. The stock/disabled comparison retains CPU overhead
+  instead of claiming all-RAM/timing identity. Normal/-O reports match.
+  See [cancel/timing scope](../firmware/USB_RECOVERY_AND_TIMELINE.md).
+  Next cover connected EPSKIP and bus reset, autonomous foreground publishing
+  on the independent timeline, independent elapsed-time motor stop, derive
   ADC readiness from time, cover more CPU work and validate independent
   elapsed-time output stop. Physical cycles/latency and simultaneous A/B priority,
   external triggers/bursts and ADC conversion IRQ/DMA remain unverified.
