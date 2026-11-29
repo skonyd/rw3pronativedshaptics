@@ -41,6 +41,28 @@ Pull requests and pushes to main run the deterministic contract suite, Windows W
 
 One Genel/Test/Ayarlar window; selected/saved modes auto-run and retry missing prerequisites every 5 seconds. Test offers 23 synthetic demos for Wolverine or DualSense. DualSense reference is Exclusive PCM16 only with no automatic Shared fallback. Separate expert and A/B windows were removed; retained library tools are not exposed in the current UI. Native source activity never proves game provenance or physical HD.
 
+## RGB and Keys pages (2026-11-29)
+
+Rebuilt to be calm and picture-led after the 2026-11-25 version was judged too busy. Both pages are drawn around a vector
+Wolverine V3 Pro (`PadArt.cs`) traced from the proportions of Razer's product photos (black model). No photo files are
+bundled.
+
+- **RGB.** The V3 Pro has one Chroma light, the RAZER wordmark between View and Menu (Razer lists a single "status
+  indicator powered by Razer Chroma"; reviews describe a glowing Razer symbol). The old demo's 16 LEDs along the grips do
+  not exist and were removed. The page shows the pad with the wordmark lit as the effect will light it, an on/off switch,
+  six effect tiles, and only the settings the chosen effect uses: colour mode, colour(s), speed, brightness. A save-to-pad
+  switch sits at the bottom. On a single light, Wave looks like Spectrum, and the page says so. Wave direction is no
+  longer shown. One-click themes were dropped.
+- **Keys → Arka tuşlar.** Follows Xbox Accessories and Razer Controller Setup for Xbox: the back of the pad, seen as held,
+  with a callout per M1–M6 naming its job. Click a button or its callout, then pick the job from grouped tiles; it is
+  written to the pad at once. With nothing picked, the side panel holds the ready layouts (a ✓ marks the one the profile
+  matches) and per-game profiles. Profile 1–4 and the profile's name are at the top.
+- **Keys → Kısayollar.** One list: every ready RW3 shortcut is a row with an on/off switch, whether added yet or not, and
+  the user's own shortcuts follow. Click a row's keys to change them. Clashes with another enabled shortcut are refused.
+  "＋ Yeni kısayol" opens a small editor. The pad's own Fn shortcuts are listed beside it, read-only.
+
+Not yet checked on the pad: the lit wordmark against the real effects and speeds, and remaps written from the tiles.
+
 ## Started from a packaged app (Claude / Codex desktop) — 2026-11-09
 
 The Claude and Codex desktop apps are MSIX packages. Processes they start (their terminals, `dotnet run`,

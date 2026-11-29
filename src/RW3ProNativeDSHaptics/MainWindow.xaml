@@ -321,609 +321,318 @@
     </Grid>
 
     <!-- ===================== RGB (CHROMA LIGHTING) ===================== -->
-    <!-- Top: live demo of the chosen effect (animated in code, RgbDemo) + power, brightness, apply.
-         Bottom: effect tiles and one-click themes on the left, the chosen effect's settings on the right. -->
+    <!-- The pad has one light, the RAZER wordmark. Left: the pad, lit live the way it will look. Right: one column of
+         settings, only the ones the chosen effect uses. Everything is sent to the pad as it changes. -->
     <Grid x:Name="RgbPage" Grid.Row="1" Visibility="Collapsed">
-      <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="14"/><RowDefinition/></Grid.RowDefinitions>
+      <Grid.ColumnDefinitions><ColumnDefinition Width="1.2*"/><ColumnDefinition Width="18"/><ColumnDefinition Width="*" MinWidth="360"/></Grid.ColumnDefinitions>
 
-      <Border Grid.Row="0" Style="{StaticResource CardBorder}" Padding="18,14">
+      <Border Style="{StaticResource CardBorder}" Padding="0">
         <Grid>
-          <Grid.ColumnDefinitions><ColumnDefinition Width="330"/><ColumnDefinition Width="20"/><ColumnDefinition/></Grid.ColumnDefinitions>
-
-          <!-- Demo: a Wolverine outline with its light strips and logo, lit the way the pad will be -->
-          <Border Background="#070C18" CornerRadius="14" BorderBrush="{StaticResource Line}" BorderThickness="1" Padding="6"
-                  Cursor="Hand" MouseLeftButtonDown="RgbDemo_Click" ToolTip="Önizleme. Tepkili efektte tıkla ya da koldaki bir tuşa bas.">
-            <Viewbox Stretch="Uniform" Height="150">
-              <Canvas x:Name="RgbDemoCanvas" Width="320" Height="150">
-                <Path Data="M 62,32 C 84,20 236,20 258,32 C 282,46 296,96 288,128 C 284,146 262,152 246,142 C 230,132 220,112 200,108 L 120,108 C 100,112 90,132 74,142 C 58,152 36,146 32,128 C 24,96 38,46 62,32 Z"
-                      Fill="#0E1729" Stroke="#24365A" StrokeThickness="2"/>
-                <!-- LED dots are added by RgbDemo along the two grips and across the top -->
-                <Border x:Name="RgbPreviewGlow" Canvas.Left="146" Canvas.Top="38" Width="28" Height="28" CornerRadius="14" Background="#00FF00" BorderBrush="#FFFFFF" BorderThickness="1.5">
-                  <TextBlock Text="R" FontSize="12" FontWeight="Bold" Foreground="#0B1222" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                </Border>
-              </Canvas>
-            </Viewbox>
-          </Border>
-
-          <StackPanel Grid.Column="2" VerticalAlignment="Center">
-            <TextBlock Text="Chroma RGB" Style="{StaticResource CardTitle}" Margin="0,0,0,2"/>
-            <TextBlock x:Name="RgbPreviewTitle" Text="Spektrum Döngüsü • %100" FontSize="18" FontWeight="SemiBold"/>
-            <TextBlock x:Name="RgbPreviewSub" Style="{StaticResource Hint}" Margin="0,2,0,10" TextWrapping="Wrap"
-                       Text="Soldaki önizleme efekti kolda görüneceği gibi oynatır. Seçtiğin her şey kola anında uygulanır."/>
-            <Grid Margin="0,0,0,10">
-              <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="52"/></Grid.ColumnDefinitions>
-              <TextBlock Text="☀ Parlaklık" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,12,0"/>
-              <Slider x:Name="RgbBrightnessSlider" Grid.Column="1" Minimum="0" Maximum="100" Value="100" SmallChange="5" LargeChange="20" TickFrequency="5"
-                      IsSnapToTickEnabled="True" VerticalAlignment="Center" ValueChanged="RgbBrightness_Changed" AutomationProperties.Name="RGB Parlaklık"/>
-              <TextBlock Grid.Column="2" Text="{Binding Value, ElementName=RgbBrightnessSlider, StringFormat='%{0:0}'}" HorizontalAlignment="Right" VerticalAlignment="Center" FontWeight="SemiBold"/>
-            </Grid>
-            <WrapPanel>
-              <Button x:Name="RgbQuickOffBtn" Content="⏻  Işıkları Kapat" Style="{StaticResource SmallBtn}" Background="#4D1D24" Margin="0,0,8,0" Click="RgbQuickOff_Click"/>
-              <Button x:Name="RgbApplyBtn" Content="✓ Kola yeniden gönder" Style="{StaticResource SmallBtn}" Background="{StaticResource Accent}" Click="RgbApply_Click"
-                      ToolTip="Ayarlar zaten anında gönderilir; kol yanıt vermediyse tekrar gönderir"/>
-            </WrapPanel>
-            <TextBlock x:Name="RgbStatusText" Style="{StaticResource Hint}" Margin="0,8,0,0" TextWrapping="Wrap" Text="Hazır."/>
-          </StackPanel>
+          <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+          <DockPanel Margin="24,20,24,0">
+            <CheckBox x:Name="RgbPowerSwitch" DockPanel.Dock="Right" Style="{StaticResource Switch}" VerticalAlignment="Center" IsChecked="True"
+                      Checked="RgbPower_Changed" Unchecked="RgbPower_Changed" AutomationProperties.Name="Işık açık / kapalı"/>
+            <StackPanel>
+              <TextBlock Text="Işık" Style="{StaticResource CardTitle}" Margin="0"/>
+              <TextBlock x:Name="RgbPreviewTitle" Style="{StaticResource Hint}" Text="Spektrum · %100"/>
+            </StackPanel>
+          </DockPanel>
+          <Viewbox Grid.Row="1" Margin="28,10,28,6" Stretch="Uniform" MaxWidth="560">
+            <Border x:Name="RgbPadHost" Background="Transparent" Cursor="Hand" MouseLeftButtonDown="RgbDemo_Click"
+                    ToolTip="Önizleme. Tepkili efektte buraya tıkla ya da koldaki bir tuşa bas."/>
+          </Viewbox>
+          <TextBlock Grid.Row="2" Style="{StaticResource Hint}" Margin="24,0,24,20" HorizontalAlignment="Center" TextAlignment="Center"
+                     Text="Kolun ışığı ortadaki RAZER yazısı. Önizleme, kolda göreceğin gibi oynar."/>
         </Grid>
       </Border>
 
-      <Grid Grid.Row="2">
-        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="16"/><ColumnDefinition Width="1.05*"/></Grid.ColumnDefinitions>
+      <Border Grid.Column="2" Style="{StaticResource CardBorder}" Padding="22,20">
+        <DockPanel>
+          <StackPanel DockPanel.Dock="Bottom" Margin="0,14,0,0">
+            <Border Height="1" Background="{StaticResource Line}" Margin="0,0,0,12"/>
+            <CheckBox x:Name="RgbSaveToProfileCheck" Style="{StaticResource Switch}" Content="Kolun hafızasına kaydet"
+                      Checked="RgbSaveToPad_Changed" Unchecked="RgbSaveToPad_Changed"/>
+            <TextBlock Style="{StaticResource Hint}" Margin="50,2,0,0" FontSize="11.5"
+                       Text="Açıkken ışık RW3 kapalıyken ve başka cihazda da aynı kalır."/>
+            <TextBlock x:Name="RgbStatusText" Style="{StaticResource Hint}" FontSize="11.5" Margin="0,10,0,0" Text=""/>
+          </StackPanel>
 
-        <!-- Effects + themes -->
-        <Border Grid.Column="0" Style="{StaticResource CardBorder}" Padding="16,13">
           <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
-            <StackPanel>
-              <TextBlock Text="1 · Efekt" Style="{StaticResource CardTitle}" Margin="0,0,0,8"/>
-              <UniformGrid Columns="2">
-                <RadioButton x:Name="RgbEffStatic" GroupName="RgbEffect" Tag="Static" Style="{StaticResource ChoiceCard}" Margin="0,0,8,8" Checked="RgbEffect_Checked">
-                  <StackPanel><TextBlock Text="●  Sabit" FontWeight="SemiBold"/><TextBlock Text="Tek renk, sürekli" Style="{StaticResource Hint}" FontSize="11.5"/></StackPanel>
-                </RadioButton>
-                <RadioButton x:Name="RgbEffBreathing" GroupName="RgbEffect" Tag="Breathing" Style="{StaticResource ChoiceCard}" Margin="0,0,0,8" Checked="RgbEffect_Checked">
-                  <StackPanel><TextBlock Text="💨  Nefes" FontWeight="SemiBold"/><TextBlock Text="Yavaşça yanıp söner" Style="{StaticResource Hint}" FontSize="11.5"/></StackPanel>
-                </RadioButton>
-                <RadioButton x:Name="RgbEffSpectrum" GroupName="RgbEffect" Tag="Spectrum" Style="{StaticResource ChoiceCard}" Margin="0,0,8,8" Checked="RgbEffect_Checked">
-                  <StackPanel><TextBlock Text="🌈  Spektrum" FontWeight="SemiBold"/><TextBlock Text="Tüm renkler arasında geçiş" Style="{StaticResource Hint}" FontSize="11.5"/></StackPanel>
-                </RadioButton>
-                <RadioButton x:Name="RgbEffWave" GroupName="RgbEffect" Tag="Wave" Style="{StaticResource ChoiceCard}" Margin="0,0,0,8" Checked="RgbEffect_Checked">
-                  <StackPanel><TextBlock Text="〰  Dalga" FontWeight="SemiBold"/><TextBlock Text="Akan gökkuşağı" Style="{StaticResource Hint}" FontSize="11.5"/></StackPanel>
-                </RadioButton>
-                <RadioButton x:Name="RgbEffStarlight" GroupName="RgbEffect" Tag="Starlight" Style="{StaticResource ChoiceCard}" Margin="0,0,8,8" Checked="RgbEffect_Checked">
-                  <StackPanel><TextBlock Text="✦  Yıldız Işığı" FontWeight="SemiBold"/><TextBlock Text="Rastgele ışıltılar" Style="{StaticResource Hint}" FontSize="11.5"/></StackPanel>
-                </RadioButton>
-                <RadioButton x:Name="RgbEffReactive" GroupName="RgbEffect" Tag="Reactive" Style="{StaticResource ChoiceCard}" Margin="0,0,0,8" Checked="RgbEffect_Checked">
-                  <StackPanel><TextBlock Text="⚡  Tepkili" FontWeight="SemiBold"/><TextBlock Text="Tuşa basınca parlar" Style="{StaticResource Hint}" FontSize="11.5"/></StackPanel>
-                </RadioButton>
-                <RadioButton x:Name="RgbEffOff" GroupName="RgbEffect" Tag="Off" Style="{StaticResource ChoiceCard}" Margin="0,0,8,8" Checked="RgbEffect_Checked">
-                  <StackPanel><TextBlock Text="⏻  Kapalı" FontWeight="SemiBold"/><TextBlock Text="Bütün ışıklar sönük" Style="{StaticResource Hint}" FontSize="11.5"/></StackPanel>
-                </RadioButton>
+            <StackPanel x:Name="RgbSettingsPanel">
+              <TextBlock Text="Efekt" FontWeight="SemiBold" Margin="0,0,0,8"/>
+              <UniformGrid Columns="3" Margin="0,0,-8,0">
+                <RadioButton x:Name="RgbEffStatic" GroupName="RgbEffect" Tag="Static" Style="{StaticResource Tile}" Content="Sabit" Checked="RgbEffect_Checked"/>
+                <RadioButton x:Name="RgbEffBreathing" GroupName="RgbEffect" Tag="Breathing" Style="{StaticResource Tile}" Content="Nefes" Checked="RgbEffect_Checked"/>
+                <RadioButton x:Name="RgbEffSpectrum" GroupName="RgbEffect" Tag="Spectrum" Style="{StaticResource Tile}" Content="Spektrum" Checked="RgbEffect_Checked"/>
+                <RadioButton x:Name="RgbEffWave" GroupName="RgbEffect" Tag="Wave" Style="{StaticResource Tile}" Content="Dalga" Checked="RgbEffect_Checked"/>
+                <RadioButton x:Name="RgbEffStarlight" GroupName="RgbEffect" Tag="Starlight" Style="{StaticResource Tile}" Content="Yıldız" Checked="RgbEffect_Checked"/>
+                <RadioButton x:Name="RgbEffReactive" GroupName="RgbEffect" Tag="Reactive" Style="{StaticResource Tile}" Content="Tepkili" Checked="RgbEffect_Checked"/>
               </UniformGrid>
+              <TextBlock x:Name="RgbEffectHint" Style="{StaticResource Hint}" Margin="0,0,0,18" Text="Bütün renkler arasında yavaşça döner."/>
 
-              <TextBlock Text="Hazır temalar" FontWeight="SemiBold" Margin="0,10,0,6"/>
-              <TextBlock Text="Tek tıkla efekt, renk ve hız birlikte seçilir; sonra istediğin gibi değiştirebilirsin." Style="{StaticResource Hint}" Margin="0,0,0,8" TextWrapping="Wrap"/>
-              <WrapPanel>
-                <Button Content="🟩 Razer Yeşili" Tag="razer" Style="{StaticResource SmallBtn}" Background="#145C24" Margin="0,0,6,6" Click="RgbTheme_Click"/>
-                <Button Content="🌈 Gökkuşağı Dalgası" Tag="rainbow" Style="{StaticResource SmallBtn}" Background="#1E3563" Margin="0,0,6,6" Click="RgbTheme_Click"/>
-                <Button Content="🌊 Okyanus Nefesi" Tag="ocean" Style="{StaticResource SmallBtn}" Background="#0E4A66" Margin="0,0,6,6" Click="RgbTheme_Click"/>
-                <Button Content="🔥 Ateş" Tag="fire" Style="{StaticResource SmallBtn}" Background="#6B2410" Margin="0,0,6,6" Click="RgbTheme_Click"/>
-                <Button Content="🌌 Gece Yıldızları" Tag="night" Style="{StaticResource SmallBtn}" Background="#3A1866" Margin="0,0,6,6" Click="RgbTheme_Click"/>
-                <Button Content="⚡ Beyaz Tepki" Tag="reactive" Style="{StaticResource SmallBtn}" Background="#3B4658" Margin="0,0,6,6" Click="RgbTheme_Click"/>
-                <Button Content="🎮 PlayStation Mavisi" Tag="playstation" Style="{StaticResource SmallBtn}" Background="#00357A" Margin="0,0,6,6" Click="RgbTheme_Click"/>
-                <Button Content="🔅 Sönük Beyaz (açık mı belli olsun)" Tag="dimwhite" Style="{StaticResource SmallBtn}" Background="#2A3446" Margin="0,0,6,6" Click="RgbTheme_Click"/>
-              </WrapPanel>
-            </StackPanel>
-          </ScrollViewer>
-        </Border>
-
-        <!-- Settings of the chosen effect -->
-        <Border Grid.Column="2" Style="{StaticResource CardBorder}" Padding="16,13">
-          <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
-            <StackPanel>
-              <TextBlock Text="2 · Ayarlar" Style="{StaticResource CardTitle}" Margin="0,0,0,8"/>
-              <TextBlock x:Name="RgbPowerHint" Style="{StaticResource Hint}" Margin="0,0,0,10" TextWrapping="Wrap" Text="Seçtiğin efektin ayarları burada görünür."/>
-
-              <StackPanel x:Name="RgbColorModePanel" Margin="0,0,0,12" Visibility="Collapsed">
-                <TextBlock x:Name="RgbColorModeTitle" Text="Renk Modu" FontWeight="SemiBold" Margin="0,0,0,6"/>
-                <WrapPanel>
-                  <RadioButton x:Name="RgbMode1Color" Content="Tek Renk" Tag="1" GroupName="RgbColorMode" Style="{StaticResource PresetCard}" Width="104" IsChecked="True" Checked="RgbOption_Changed"/>
-                  <RadioButton x:Name="RgbMode2Color" Content="İki Renk" Tag="2" GroupName="RgbColorMode" Style="{StaticResource PresetCard}" Width="104" Checked="RgbOption_Changed"/>
-                  <RadioButton x:Name="RgbModeRandom" Content="Rastgele" Tag="0" GroupName="RgbColorMode" Style="{StaticResource PresetCard}" Width="104" Checked="RgbOption_Changed"/>
-                </WrapPanel>
+              <StackPanel x:Name="RgbColorModePanel" Margin="0,0,0,18">
+                <TextBlock Text="Renkler" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                <Border Style="{StaticResource SegBox}">
+                  <StackPanel Orientation="Horizontal">
+                    <RadioButton x:Name="RgbMode1Color" Content="Tek renk" GroupName="RgbColorMode" Style="{StaticResource Seg}" IsChecked="True" Checked="RgbOption_Changed"/>
+                    <RadioButton x:Name="RgbMode2Color" Content="İki renk" GroupName="RgbColorMode" Style="{StaticResource Seg}" Checked="RgbOption_Changed"/>
+                    <RadioButton x:Name="RgbModeRandom" Content="Rastgele" GroupName="RgbColorMode" Style="{StaticResource Seg}" Checked="RgbOption_Changed"/>
+                  </StackPanel>
+                </Border>
               </StackPanel>
 
-              <StackPanel x:Name="RgbDirectionPanel" Margin="0,0,0,12" Visibility="Collapsed">
-                <TextBlock Text="Dalga Yönü" FontWeight="SemiBold" Margin="0,0,0,6"/>
-                <WrapPanel>
-                  <RadioButton x:Name="RgbDirLeftRight" Content="Sol → Sağ" Tag="1" GroupName="RgbWaveDir" Style="{StaticResource PresetCard}" Width="120" IsChecked="True" Checked="RgbOption_Changed"/>
-                  <RadioButton x:Name="RgbDirRightLeft" Content="Sağ → Sol" Tag="2" GroupName="RgbWaveDir" Style="{StaticResource PresetCard}" Width="120" Checked="RgbOption_Changed"/>
-                </WrapPanel>
-              </StackPanel>
-
-              <StackPanel x:Name="RgbSpeedPanel" Margin="0,0,0,12" Visibility="Collapsed">
-                <TextBlock Text="Hız" FontWeight="SemiBold" Margin="0,0,0,6"/>
-                <WrapPanel>
-                  <RadioButton x:Name="RgbSpeed1" Content="Yavaş" Tag="1" GroupName="RgbSpeed" Style="{StaticResource PresetCard}" Width="90" Checked="RgbOption_Changed"/>
-                  <RadioButton x:Name="RgbSpeed2" Content="Orta" Tag="2" GroupName="RgbSpeed" Style="{StaticResource PresetCard}" Width="90" IsChecked="True" Checked="RgbOption_Changed"/>
-                  <RadioButton x:Name="RgbSpeed3" Content="Hızlı" Tag="3" GroupName="RgbSpeed" Style="{StaticResource PresetCard}" Width="90" Checked="RgbOption_Changed"/>
-                </WrapPanel>
-              </StackPanel>
-
-              <StackPanel x:Name="RgbColorsPanel">
-                <TextBlock x:Name="RgbColor1Label" Text="Renk" FontWeight="SemiBold" Margin="0,0,0,6"/>
-                <WrapPanel Margin="0,0,0,8">
-                  <Button Tag="#00FF00" ToolTip="Razer Yeşili" Style="{StaticResource SmallBtn}" Background="#00FF00" Width="30" Height="30" Margin="0,0,6,6" Click="RgbSwatch1_Click"/>
-                  <Button Tag="#00A2FF" ToolTip="Siber Mavi" Style="{StaticResource SmallBtn}" Background="#00A2FF" Width="30" Height="30" Margin="0,0,6,6" Click="RgbSwatch1_Click"/>
-                  <Button Tag="#0040FF" ToolTip="PlayStation Mavisi" Style="{StaticResource SmallBtn}" Background="#0040FF" Width="30" Height="30" Margin="0,0,6,6" Click="RgbSwatch1_Click"/>
-                  <Button Tag="#FF1E1E" ToolTip="Kırmızı" Style="{StaticResource SmallBtn}" Background="#FF1E1E" Width="30" Height="30" Margin="0,0,6,6" Click="RgbSwatch1_Click"/>
-                  <Button Tag="#FF6A00" ToolTip="Turuncu" Style="{StaticResource SmallBtn}" Background="#FF6A00" Width="30" Height="30" Margin="0,0,6,6" Click="RgbSwatch1_Click"/>
-                  <Button Tag="#FFB800" ToolTip="Altın Sarı" Style="{StaticResource SmallBtn}" Background="#FFB800" Width="30" Height="30" Margin="0,0,6,6" Click="RgbSwatch1_Click"/>
-                  <Button Tag="#A800FF" ToolTip="Mor" Style="{StaticResource SmallBtn}" Background="#A800FF" Width="30" Height="30" Margin="0,0,6,6" Click="RgbSwatch1_Click"/>
-                  <Button Tag="#FF2FD0" ToolTip="Pembe" Style="{StaticResource SmallBtn}" Background="#FF2FD0" Width="30" Height="30" Margin="0,0,6,6" Click="RgbSwatch1_Click"/>
-                  <Button Tag="#00FFD5" ToolTip="Turkuaz" Style="{StaticResource SmallBtn}" Background="#00FFD5" Width="30" Height="30" Margin="0,0,6,6" Click="RgbSwatch1_Click"/>
-                  <Button Tag="#FFFFFF" ToolTip="Beyaz" Style="{StaticResource SmallBtn}" Background="#FFFFFF" Width="30" Height="30" Margin="0,0,6,6" Click="RgbSwatch1_Click"/>
-                </WrapPanel>
-                <Expander Header="Özel renk (R / G / B)" Foreground="#CBD8F0" Margin="0,0,0,10">
-                  <Border Background="#0F1829" CornerRadius="10" Padding="12,10" Margin="0,6,0,0" BorderBrush="{StaticResource Line}" BorderThickness="1">
-                    <StackPanel>
-                      <DockPanel Margin="0,0,0,6">
-                        <Border x:Name="RgbColor1Swatch" DockPanel.Dock="Right" Width="26" Height="20" CornerRadius="5" Background="#00FF00" BorderBrush="#FFFFFF" BorderThickness="1"/>
-                        <TextBlock Text="1. renk" FontWeight="SemiBold"/>
-                      </DockPanel>
-                      <Grid Margin="0,2,0,0">
-                        <Grid.ColumnDefinitions><ColumnDefinition Width="22"/><ColumnDefinition/><ColumnDefinition Width="36"/></Grid.ColumnDefinitions>
-                        <TextBlock Text="R" Foreground="#FF6B6B" FontWeight="Bold" VerticalAlignment="Center"/>
-                        <Slider x:Name="RgbR1Slider" Grid.Column="1" Minimum="0" Maximum="255" Value="0" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="RgbSlider_Changed"/>
-                        <TextBlock Grid.Column="2" Text="{Binding Value, ElementName=RgbR1Slider, StringFormat='{}{0:0}'}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
-                      </Grid>
-                      <Grid Margin="0,4,0,0">
-                        <Grid.ColumnDefinitions><ColumnDefinition Width="22"/><ColumnDefinition/><ColumnDefinition Width="36"/></Grid.ColumnDefinitions>
-                        <TextBlock Text="G" Foreground="#3DD68C" FontWeight="Bold" VerticalAlignment="Center"/>
-                        <Slider x:Name="RgbG1Slider" Grid.Column="1" Minimum="0" Maximum="255" Value="255" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="RgbSlider_Changed"/>
-                        <TextBlock Grid.Column="2" Text="{Binding Value, ElementName=RgbG1Slider, StringFormat='{}{0:0}'}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
-                      </Grid>
-                      <Grid Margin="0,4,0,0">
-                        <Grid.ColumnDefinitions><ColumnDefinition Width="22"/><ColumnDefinition/><ColumnDefinition Width="36"/></Grid.ColumnDefinitions>
-                        <TextBlock Text="B" Foreground="#5A8CFF" FontWeight="Bold" VerticalAlignment="Center"/>
-                        <Slider x:Name="RgbB1Slider" Grid.Column="1" Minimum="0" Maximum="255" Value="0" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="RgbSlider_Changed"/>
-                        <TextBlock Grid.Column="2" Text="{Binding Value, ElementName=RgbB1Slider, StringFormat='{}{0:0}'}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
-                      </Grid>
+              <StackPanel x:Name="RgbColorsPanel" Margin="0,0,0,18">
+                <DockPanel Margin="0,0,0,8">
+                  <Border x:Name="RgbSlotBox" DockPanel.Dock="Right" Style="{StaticResource SegBox}" Padding="2" Margin="0,-4,0,0">
+                    <StackPanel Orientation="Horizontal">
+                      <RadioButton x:Name="RgbSlot1" GroupName="RgbSlot" Style="{StaticResource Seg}" IsChecked="True" Checked="RgbSlot_Checked">
+                        <StackPanel Orientation="Horizontal">
+                          <Ellipse x:Name="RgbColor1Dot" Width="10" Height="10" Fill="#00FF00" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                          <TextBlock Text="1."/>
+                        </StackPanel>
+                      </RadioButton>
+                      <RadioButton x:Name="RgbSlot2" GroupName="RgbSlot" Style="{StaticResource Seg}" Checked="RgbSlot_Checked">
+                        <StackPanel Orientation="Horizontal">
+                          <Ellipse x:Name="RgbColor2Dot" Width="10" Height="10" Fill="#00A2FF" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                          <TextBlock Text="2."/>
+                        </StackPanel>
+                      </RadioButton>
                     </StackPanel>
                   </Border>
-                </Expander>
+                  <TextBlock x:Name="RgbColorTitle" Text="Renk" FontWeight="SemiBold"/>
+                </DockPanel>
+                <WrapPanel x:Name="RgbSwatchPanel" Margin="0,0,-6,0"/>
+                <Button x:Name="RgbCustomToggle" Style="{StaticResource GhostBtn}" HorizontalAlignment="Left" Margin="-8,2,0,0" Content="Özel renk…" Click="RgbCustomToggle_Click"/>
+                <Border x:Name="RgbCustomPanel" Background="#0F1829" CornerRadius="10" Padding="12,10" Margin="0,6,0,0" Visibility="Collapsed">
+                  <StackPanel>
+                    <Grid Margin="0,0,0,4">
+                      <Grid.ColumnDefinitions><ColumnDefinition Width="20"/><ColumnDefinition/><ColumnDefinition Width="34"/></Grid.ColumnDefinitions>
+                      <TextBlock Text="R" Foreground="#FF7A7A" FontWeight="Bold" VerticalAlignment="Center"/>
+                      <Slider x:Name="RgbRSlider" Grid.Column="1" Minimum="0" Maximum="255" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="RgbSlider_Changed" AutomationProperties.Name="Kırmızı"/>
+                      <TextBlock Grid.Column="2" Text="{Binding Value, ElementName=RgbRSlider, StringFormat='{}{0:0}'}" HorizontalAlignment="Right" VerticalAlignment="Center" Foreground="{StaticResource Muted}"/>
+                    </Grid>
+                    <Grid Margin="0,0,0,4">
+                      <Grid.ColumnDefinitions><ColumnDefinition Width="20"/><ColumnDefinition/><ColumnDefinition Width="34"/></Grid.ColumnDefinitions>
+                      <TextBlock Text="G" Foreground="#3DD68C" FontWeight="Bold" VerticalAlignment="Center"/>
+                      <Slider x:Name="RgbGSlider" Grid.Column="1" Minimum="0" Maximum="255" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="RgbSlider_Changed" AutomationProperties.Name="Yeşil"/>
+                      <TextBlock Grid.Column="2" Text="{Binding Value, ElementName=RgbGSlider, StringFormat='{}{0:0}'}" HorizontalAlignment="Right" VerticalAlignment="Center" Foreground="{StaticResource Muted}"/>
+                    </Grid>
+                    <Grid>
+                      <Grid.ColumnDefinitions><ColumnDefinition Width="20"/><ColumnDefinition/><ColumnDefinition Width="34"/></Grid.ColumnDefinitions>
+                      <TextBlock Text="B" Foreground="#6C9BFF" FontWeight="Bold" VerticalAlignment="Center"/>
+                      <Slider x:Name="RgbBSlider" Grid.Column="1" Minimum="0" Maximum="255" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="RgbSlider_Changed" AutomationProperties.Name="Mavi"/>
+                      <TextBlock Grid.Column="2" Text="{Binding Value, ElementName=RgbBSlider, StringFormat='{}{0:0}'}" HorizontalAlignment="Right" VerticalAlignment="Center" Foreground="{StaticResource Muted}"/>
+                    </Grid>
+                  </StackPanel>
+                </Border>
               </StackPanel>
 
-              <Border x:Name="RgbColor2Box" Background="#0F1829" CornerRadius="10" Padding="12,10" Margin="0,0,0,10" BorderBrush="{StaticResource Line}" BorderThickness="1" Visibility="Collapsed">
-                <StackPanel>
-                  <DockPanel Margin="0,0,0,6">
-                    <Border x:Name="RgbColor2Swatch" DockPanel.Dock="Right" Width="26" Height="20" CornerRadius="5" Background="#00A2FF" BorderBrush="#FFFFFF" BorderThickness="1"/>
-                    <TextBlock Text="2. renk (R / G / B)" FontWeight="SemiBold"/>
-                  </DockPanel>
-                  <Grid Margin="0,2,0,0">
-                    <Grid.ColumnDefinitions><ColumnDefinition Width="22"/><ColumnDefinition/><ColumnDefinition Width="36"/></Grid.ColumnDefinitions>
-                    <TextBlock Text="R" Foreground="#FF6B6B" FontWeight="Bold" VerticalAlignment="Center"/>
-                    <Slider x:Name="RgbR2Slider" Grid.Column="1" Minimum="0" Maximum="255" Value="0" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="RgbSlider_Changed"/>
-                    <TextBlock Grid.Column="2" Text="{Binding Value, ElementName=RgbR2Slider, StringFormat='{}{0:0}'}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
-                  </Grid>
-                  <Grid Margin="0,4,0,0">
-                    <Grid.ColumnDefinitions><ColumnDefinition Width="22"/><ColumnDefinition/><ColumnDefinition Width="36"/></Grid.ColumnDefinitions>
-                    <TextBlock Text="G" Foreground="#3DD68C" FontWeight="Bold" VerticalAlignment="Center"/>
-                    <Slider x:Name="RgbG2Slider" Grid.Column="1" Minimum="0" Maximum="255" Value="162" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="RgbSlider_Changed"/>
-                    <TextBlock Grid.Column="2" Text="{Binding Value, ElementName=RgbG2Slider, StringFormat='{}{0:0}'}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
-                  </Grid>
-                  <Grid Margin="0,4,0,0">
-                    <Grid.ColumnDefinitions><ColumnDefinition Width="22"/><ColumnDefinition/><ColumnDefinition Width="36"/></Grid.ColumnDefinitions>
-                    <TextBlock Text="B" Foreground="#5A8CFF" FontWeight="Bold" VerticalAlignment="Center"/>
-                    <Slider x:Name="RgbB2Slider" Grid.Column="1" Minimum="0" Maximum="255" Value="255" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="RgbSlider_Changed"/>
-                    <TextBlock Grid.Column="2" Text="{Binding Value, ElementName=RgbB2Slider, StringFormat='{}{0:0}'}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
-                  </Grid>
-                </StackPanel>
-              </Border>
+              <StackPanel x:Name="RgbSpeedPanel" Margin="0,0,0,18">
+                <TextBlock Text="Hız" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                <Border Style="{StaticResource SegBox}">
+                  <StackPanel Orientation="Horizontal">
+                    <RadioButton x:Name="RgbSpeed1" Content="Yavaş" GroupName="RgbSpeed" Style="{StaticResource Seg}" Checked="RgbOption_Changed"/>
+                    <RadioButton x:Name="RgbSpeed2" Content="Orta" GroupName="RgbSpeed" Style="{StaticResource Seg}" IsChecked="True" Checked="RgbOption_Changed"/>
+                    <RadioButton x:Name="RgbSpeed3" Content="Hızlı" GroupName="RgbSpeed" Style="{StaticResource Seg}" Checked="RgbOption_Changed"/>
+                  </StackPanel>
+                </Border>
+              </StackPanel>
 
-              <CheckBox x:Name="RgbSaveToProfileCheck" Content="Kolun hafızasına da kaydet (dört profilin hepsine)" Foreground="#EEF3FF" Margin="0,6,0,0"
-                        Checked="RgbSaveToPad_Changed" Unchecked="RgbSaveToPad_Changed"/>
-              <TextBlock Text="İşaretliyken ışık RW3 kapalıyken, profil değiştirince ya da kolu başka bir cihaza takınca da aynı kalır. RW3 açıkken kol her bağlandığında bu ayar yeniden uygulanır." Style="{StaticResource Hint}" Margin="0,2,0,0" TextWrapping="Wrap"/>
+              <DockPanel Margin="0,0,0,6">
+                <TextBlock DockPanel.Dock="Right" Text="{Binding Value, ElementName=RgbBrightnessSlider, StringFormat='%{0:0}'}" Foreground="{StaticResource Muted}"/>
+                <TextBlock Text="Parlaklık" FontWeight="SemiBold"/>
+              </DockPanel>
+              <Slider x:Name="RgbBrightnessSlider" Minimum="0" Maximum="100" Value="100" SmallChange="5" LargeChange="20" TickFrequency="5"
+                      IsSnapToTickEnabled="True" ValueChanged="RgbBrightness_Changed" AutomationProperties.Name="Işık parlaklığı"/>
             </StackPanel>
           </ScrollViewer>
-        </Border>
-      </Grid>
+        </DockPanel>
+      </Border>
     </Grid>
 
-    <!-- ===================== TUŞLAR, PROFİLLER & KISAYOLLAR ===================== -->
-    <!-- Three sections: the pad's M1–M6 (layouts, manual, per game), RW3's own shortcuts (quick add + custom), the pad's
-         built-in Fn shortcuts (reference, with "add the RW3 version" where RW3 has one). -->
+    <!-- Keys. "Arka tuşlar": the back of the pad with what each M button does; click one, pick its job on the right (the
+         flow of Xbox Accessories and Razer Controller Setup). Nothing picked: ready layouts and per-game profiles.
+         "Kısayollar": RW3's shortcuts as one list of switches; the pad's own Fn shortcuts beside it for reference. -->
     <Grid x:Name="ShortcutsPage" Grid.Row="1" Visibility="Collapsed">
-      <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="12"/><RowDefinition/></Grid.RowDefinitions>
+      <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="14"/><RowDefinition/></Grid.RowDefinitions>
 
-      <Border Grid.Row="0" Background="#0F1829" CornerRadius="12" Padding="6" BorderBrush="{StaticResource Line}" BorderThickness="1">
-        <UniformGrid Columns="3">
-          <RadioButton x:Name="KeysTabBack" GroupName="KeysTabs" Style="{StaticResource OutputTile}" IsChecked="True" Checked="KeysTab_Checked">
-            <StackPanel><TextBlock Text="🎮 Arka Tuşlar ve M1/M2" FontWeight="SemiBold" HorizontalAlignment="Center"/>
-              <TextBlock Text="hazır düzenler · elle atama · oyuna göre" FontSize="11" Opacity="0.75" HorizontalAlignment="Center"/></StackPanel>
-          </RadioButton>
-          <RadioButton x:Name="KeysTabMine" GroupName="KeysTabs" Style="{StaticResource OutputTile}" Checked="KeysTab_Checked">
-            <StackPanel><TextBlock Text="⚡ RW3 Kısayolları" FontWeight="SemiBold" HorizontalAlignment="Center"/>
-              <TextBlock Text="titreşim, RGB, mod… kol ya da klavyeden" FontSize="11" Opacity="0.75" HorizontalAlignment="Center"/></StackPanel>
-          </RadioButton>
-          <RadioButton x:Name="KeysTabPad" GroupName="KeysTabs" Style="{StaticResource OutputTile}" Checked="KeysTab_Checked">
-            <StackPanel><TextBlock Text="📖 Kolun Kendi Kısayolları" FontWeight="SemiBold" HorizontalAlignment="Center"/>
-              <TextBlock Text="Fn tuşu ile, RW3 olmadan da çalışır" FontSize="11" Opacity="0.75" HorizontalAlignment="Center"/></StackPanel>
-          </RadioButton>
-        </UniformGrid>
-      </Border>
-
-      <!-- ── 1. M1–M6 ── -->
-      <Grid x:Name="KeysPanelBack" Grid.Row="2">
-        <Grid.ColumnDefinitions><ColumnDefinition Width="1.25*"/><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-
-        <Border Grid.Column="0" Style="{StaticResource CardBorder}" Padding="16,14">
-          <DockPanel>
-            <StackPanel DockPanel.Dock="Top" Margin="0,0,0,10">
-              <DockPanel Margin="0,0,0,8">
-                <TextBlock DockPanel.Dock="Right" x:Name="RemapStatusText" Text="Hazır" FontSize="11.5" Foreground="{StaticResource Muted}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="300"/>
-                <TextBlock Text="Kolun profilleri" Style="{StaticResource CardTitle}" Margin="0"/>
-              </DockPanel>
-              <Grid>
-                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="8"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                  <RadioButton x:Name="ProfileBtn1" Content="P1" Tag="1" GroupName="PadProfiles" Style="{StaticResource DeviceChip}" Margin="0" IsChecked="True" Checked="ProfileSlot_Checked"/>
-                  <RadioButton x:Name="ProfileBtn2" Content="P2" Tag="2" GroupName="PadProfiles" Style="{StaticResource DeviceChip}" Checked="ProfileSlot_Checked"/>
-                  <RadioButton x:Name="ProfileBtn3" Content="P3" Tag="3" GroupName="PadProfiles" Style="{StaticResource DeviceChip}" Checked="ProfileSlot_Checked"/>
-                  <RadioButton x:Name="ProfileBtn4" Content="P4" Tag="4" GroupName="PadProfiles" Style="{StaticResource DeviceChip}" Checked="ProfileSlot_Checked"/>
-                </StackPanel>
-                <TextBox Grid.Column="2" x:Name="ProfileNameBox" Height="30" Padding="8,4" Background="#0B1222" Foreground="#EEF3FF"
-                         BorderBrush="{StaticResource Line}" BorderThickness="1" VerticalContentAlignment="Center" FontSize="12.5"
-                         ToolTip="Profil adını düzenle" LostFocus="ProfileName_LostFocus"/>
-                <StackPanel Grid.Column="3" Orientation="Horizontal" Margin="8,0,0,0">
-                  <Button Content="✓ Kola Yaz" Style="{StaticResource SmallBtn}" Background="#1D4D38" Click="ProfileApplyAll_Click"
-                          ToolTip="Bu profilin altı tuşunu kola yazar (kol da bu profile geçer)"/>
-                  <Button Content="↺" Style="{StaticResource SmallBtn}" Margin="6,0,0,0" Click="ProfileReset_Click"
-                          ToolTip="Bu profili varsayılanına döndür"/>
-                </StackPanel>
-              </Grid>
-              <TextBlock Style="{StaticResource Hint}" Margin="0,6,0,0" TextWrapping="Wrap"
-                         Text="Kolun hafızasında 4 profil var; her biri M1–M6 için kendi atamasını tutar. Kolda Fn + A / B / X / Y ile de profil değişir."/>
+      <DockPanel>
+        <StackPanel x:Name="KeysProfileBar" DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+          <TextBlock Text="Profil" Foreground="{StaticResource Muted}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+          <Border Style="{StaticResource SegBox}">
+            <StackPanel Orientation="Horizontal">
+              <RadioButton x:Name="ProfileBtn1" Content="1" Tag="1" GroupName="PadProfiles" Style="{StaticResource Seg}" IsChecked="True" Checked="ProfileSlot_Checked"/>
+              <RadioButton x:Name="ProfileBtn2" Content="2" Tag="2" GroupName="PadProfiles" Style="{StaticResource Seg}" Checked="ProfileSlot_Checked"/>
+              <RadioButton x:Name="ProfileBtn3" Content="3" Tag="3" GroupName="PadProfiles" Style="{StaticResource Seg}" Checked="ProfileSlot_Checked"/>
+              <RadioButton x:Name="ProfileBtn4" Content="4" Tag="4" GroupName="PadProfiles" Style="{StaticResource Seg}" Checked="ProfileSlot_Checked"/>
             </StackPanel>
+          </Border>
+          <TextBox x:Name="ProfileNameBox" Width="200" Height="32" Margin="10,0,0,0" Padding="8,0" Background="#0B1222" Foreground="#EEF3FF" CaretBrush="#EEF3FF"
+                   BorderBrush="{StaticResource Line}" BorderThickness="1" VerticalContentAlignment="Center" FontSize="12.5"
+                   ToolTip="Profilin adı (değiştirmek için yaz)" LostFocus="ProfileName_LostFocus" AutomationProperties.Name="Profil adı"/>
+        </StackPanel>
+        <Border Style="{StaticResource SegBox}" Background="#101A2E" Padding="4">
+          <StackPanel Orientation="Horizontal">
+            <RadioButton x:Name="KeysTabBack" Content="Arka tuşlar" GroupName="KeysTabs" Style="{StaticResource Seg}" FontSize="13.5" IsChecked="True" Checked="KeysTab_Checked"/>
+            <RadioButton x:Name="KeysTabMine" Content="Kısayollar" GroupName="KeysTabs" Style="{StaticResource Seg}" FontSize="13.5" Checked="KeysTab_Checked"/>
+          </StackPanel>
+        </Border>
+      </DockPanel>
 
-            <!-- Manual assignment: pick a button, then its job -->
-            <Border DockPanel.Dock="Bottom" Background="#0B1222" CornerRadius="10" Padding="12,10" Margin="0,10,0,0" BorderBrush="{StaticResource Line}" BorderThickness="1">
-              <StackPanel>
-                <DockPanel Margin="0,0,0,8">
-                  <TextBlock DockPanel.Dock="Right" x:Name="ControllerLiveActionText" Text="Canlı: Hazır" FontSize="11.5" Foreground="#38BDF8" VerticalAlignment="Center"/>
-                  <TextBlock x:Name="SelectedMButtonTitle" Text="Seçili: M3 → Ⓐ" FontWeight="SemiBold" FontSize="12.5" Foreground="#4ADE80"/>
-                </DockPanel>
-                <TextBlock Text="Elle ata: önce tuşu seç, sonra görevini seç (ya da yukarıdaki çizimde ön yüzdeki tuşa tıkla)." Style="{StaticResource Hint}" Margin="0,0,0,8" TextWrapping="Wrap"/>
-                <Grid>
-                  <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="8"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-                  <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                  <StackPanel Grid.ColumnSpan="2" Orientation="Horizontal" VerticalAlignment="Center">
-                    <RadioButton x:Name="SelM1" Content="M1" Tag="M1" GroupName="SelMButton" Style="{StaticResource DeviceChip}" Margin="0" Checked="MButtonSelect_Checked" ToolTip="Sol pençe (LB'nin yanı)"/>
-                    <RadioButton x:Name="SelM2" Content="M2" Tag="M2" GroupName="SelMButton" Style="{StaticResource DeviceChip}" Checked="MButtonSelect_Checked" ToolTip="Sağ pençe (RB'nin yanı)"/>
-                    <RadioButton x:Name="SelM3" Content="M3" Tag="M3" GroupName="SelMButton" Style="{StaticResource DeviceChip}" IsChecked="True" Checked="MButtonSelect_Checked" ToolTip="Sol üst arka pedal"/>
-                    <RadioButton x:Name="SelM4" Content="M4" Tag="M4" GroupName="SelMButton" Style="{StaticResource DeviceChip}" Checked="MButtonSelect_Checked" ToolTip="Sağ üst arka pedal"/>
-                    <RadioButton x:Name="SelM5" Content="M5" Tag="M5" GroupName="SelMButton" Style="{StaticResource DeviceChip}" Checked="MButtonSelect_Checked" ToolTip="Sol alt arka pedal"/>
-                    <RadioButton x:Name="SelM6" Content="M6" Tag="M6" GroupName="SelMButton" Style="{StaticResource DeviceChip}" Checked="MButtonSelect_Checked" ToolTip="Sağ alt arka pedal"/>
-                  </StackPanel>
-                  <ComboBox x:Name="RemapTargetCombo" Grid.Row="2" MinHeight="30" DisplayMemberPath="Label" SelectedValuePath="Target"
-                            SelectionChanged="RemapTargetCombo_SelectionChanged"/>
-                  <Button Grid.Row="2" Grid.Column="1" Content="⚡ Ata" Style="{StaticResource SmallBtn}" Background="{StaticResource Accent}" Margin="8,0,0,0"
-                          Click="RemapAssignBtn_Click" ToolTip="Seçili tuşa bu görevi kola hemen yaz"/>
-                </Grid>
-              </StackPanel>
-            </Border>
+      <!-- ── M1–M6 ── -->
+      <Grid x:Name="KeysPanelBack" Grid.Row="2">
+        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="18"/><ColumnDefinition Width="310"/></Grid.ColumnDefinitions>
 
-            <!-- Center: Interactive Front + Back Wolverine V3 Pro Visual Diagram -->
-            <Border Background="#090F1D" CornerRadius="12" Padding="8" BorderBrush="{StaticResource Line}" BorderThickness="1">
-              <Viewbox Stretch="Uniform">
-                <Canvas Width="560" Height="232">
-                  <!-- Titles -->
-                  <TextBlock Canvas.Left="88" Canvas.Top="4" Text="ÖN YÜZ (Hedef / Canlı Tuş)" FontSize="11" FontWeight="SemiBold" Foreground="#7E93BC"/>
-                  <TextBlock Canvas.Left="362" Canvas.Top="4" Text="ARKA YÜZ (M1–M6 Atama)" FontSize="11" FontWeight="SemiBold" Foreground="#7E93BC"/>
-
-                  <!-- ===== FRONT CONTROLLER SILHOUETTE ===== -->
-                  <Path Data="M 54,48 C 72,38 208,38 226,48 C 246,60 258,118 250,174 C 246,204 224,218 206,208 C 190,198 182,168 164,164 L 116,164 C 98,168 90,198 74,208 C 56,218 34,204 30,174 C 22,118 34,60 54,48 Z"
-                        Fill="#111C33" Stroke="#2A3E66" StrokeThickness="2"/>
-
-                  <!-- Triggers LT / RT -->
-                  <Border x:Name="VisLT" Canvas.Left="54" Canvas.Top="24" Width="38" Height="18" CornerRadius="5" Background="#172440" BorderBrush="#334B7A" BorderThickness="1.2" Cursor="Hand" Tag="LT" MouseLeftButtonDown="VisualFrontButton_Click">
-                    <TextBlock Text="LT" FontSize="10" FontWeight="Bold" Foreground="#CBD8F0" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                  </Border>
-                  <Border x:Name="VisRT" Canvas.Left="188" Canvas.Top="24" Width="38" Height="18" CornerRadius="5" Background="#172440" BorderBrush="#334B7A" BorderThickness="1.2" Cursor="Hand" Tag="RT" MouseLeftButtonDown="VisualFrontButton_Click">
-                    <TextBlock Text="RT" FontSize="10" FontWeight="Bold" Foreground="#CBD8F0" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                  </Border>
-
-                  <!-- Bumpers LB / RB -->
-                  <Border x:Name="VisLB" Canvas.Left="46" Canvas.Top="44" Width="48" Height="18" CornerRadius="6" Background="#1A2947" BorderBrush="#3B558A" BorderThickness="1.2" Cursor="Hand" Tag="LB" MouseLeftButtonDown="VisualFrontButton_Click">
-                    <TextBlock Text="LB" FontSize="10" FontWeight="Bold" Foreground="#E2ECFF" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                  </Border>
-                  <Border x:Name="VisRB" Canvas.Left="186" Canvas.Top="44" Width="48" Height="18" CornerRadius="6" Background="#1A2947" BorderBrush="#3B558A" BorderThickness="1.2" Cursor="Hand" Tag="RB" MouseLeftButtonDown="VisualFrontButton_Click">
-                    <TextBlock Text="RB" FontSize="10" FontWeight="Bold" Foreground="#E2ECFF" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                  </Border>
-
-                  <!-- Razer Center Guide LED -->
-                  <Border x:Name="VisLogoLed" Canvas.Left="127" Canvas.Top="54" Width="26" Height="26" CornerRadius="13" Background="#0D261B" BorderBrush="#22C55E" BorderThickness="1.5">
-                    <TextBlock Text="R" FontSize="11" FontWeight="Bold" Foreground="#4ADE80" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                  </Border>
-
-                  <!-- View / Menu / Fn -->
-                  <Border x:Name="VisView" Canvas.Left="104" Canvas.Top="86" Width="24" Height="18" CornerRadius="5" Background="#1A2947" BorderBrush="#3B558A" BorderThickness="1" Cursor="Hand" Tag="View" MouseLeftButtonDown="VisualFrontButton_Click">
-                    <TextBlock Text="⧉" FontSize="10" Foreground="#E2ECFF" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                  </Border>
-                  <Border x:Name="VisMenu" Canvas.Left="152" Canvas.Top="86" Width="24" Height="18" CornerRadius="5" Background="#1A2947" BorderBrush="#3B558A" BorderThickness="1" Cursor="Hand" Tag="Menu" MouseLeftButtonDown="VisualFrontButton_Click">
-                    <TextBlock Text="☰" FontSize="10" Foreground="#E2ECFF" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                  </Border>
-                  <Border x:Name="VisFn" Canvas.Left="129" Canvas.Top="140" Width="22" Height="16" CornerRadius="4" Background="#1A2947" BorderBrush="#475569" BorderThickness="1">
-                    <TextBlock Text="Fn" FontSize="8.5" FontWeight="Bold" Foreground="#94A3B8" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                  </Border>
-
-                  <!-- Left Stick (L3) -->
-                  <Border x:Name="VisL3" Canvas.Left="54" Canvas.Top="78" Width="36" Height="36" CornerRadius="18" Background="#16233E" BorderBrush="#3B558A" BorderThickness="1.5" Cursor="Hand" Tag="L3" MouseLeftButtonDown="VisualFrontButton_Click">
-                    <TextBlock Text="L3" FontSize="10.5" FontWeight="Bold" Foreground="#CBD8F0" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                  </Border>
-
-                  <!-- Right Stick (R3) -->
-                  <Border x:Name="VisR3" Canvas.Left="154" Canvas.Top="120" Width="36" Height="36" CornerRadius="18" Background="#16233E" BorderBrush="#3B558A" BorderThickness="1.5" Cursor="Hand" Tag="R3" MouseLeftButtonDown="VisualFrontButton_Click">
-                    <TextBlock Text="R3" FontSize="10.5" FontWeight="Bold" Foreground="#CBD8F0" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                  </Border>
-
-                  <!-- D-Pad -->
-                  <Border x:Name="VisDpadUp" Canvas.Left="94" Canvas.Top="118" Width="18" Height="18" CornerRadius="4" Background="#1A2947" BorderBrush="#3B558A" BorderThickness="1" Cursor="Hand" Tag="DpadUp" MouseLeftButtonDown="VisualFrontButton_Click">
-                    <TextBlock Text="↑" FontSize="10" FontWeight="Bold" Foreground="#E2ECFF" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                  </Border>
-                  <Border x:Name="VisDpadDown" Canvas.Left="94" Canvas.Top="150" Width="18" Height="18" CornerRadius="4" Background="#1A2947" BorderBrush="#3B558A" BorderThickness="1" Cursor="Hand" Tag="DpadDown" MouseLeftButtonDown="VisualFrontButton_Click">
-                    <TextBlock Text="↓" FontSize="10" FontWeight="Bold" Foreground="#E2ECFF" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                  </Border>
-                  <Border x:Name="VisDpadLeft" Canvas.Left="76" Canvas.Top="134" Width="18" Height="18" CornerRadius="4" Background="#1A2947" BorderBrush="#3B558A" BorderThickness="1" Cursor="Hand" Tag="DpadLeft" MouseLeftButtonDown="VisualFrontButton_Click">
-                    <TextBlock Text="←" FontSize="10" FontWeight="Bold" Foreground="#E2ECFF" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                  </Border>
-                  <Border x:Name="VisDpadRight" Canvas.Left="112" Canvas.Top="134" Width="18" Height="18" CornerRadius="4" Background="#1A2947" BorderBrush="#3B558A" BorderThickness="1" Cursor="Hand" Tag="DpadRight" MouseLeftButtonDown="VisualFrontButton_Click">
-                    <TextBlock Text="→" FontSize="10" FontWeight="Bold" Foreground="#E2ECFF" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                  </Border>
-
-                  <!-- Face Buttons A / B / X / Y -->
-                  <Border x:Name="VisY" Canvas.Left="199" Canvas.Top="68" Width="22" Height="22" CornerRadius="11" Background="#2B2412" BorderBrush="#CA8A04" BorderThickness="1.4" Cursor="Hand" Tag="Y" MouseLeftButtonDown="VisualFrontButton_Click">
-                    <TextBlock Text="Y" FontSize="10" FontWeight="Bold" Foreground="#FACC15" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                  </Border>
-                  <Border x:Name="VisX" Canvas.Left="178" Canvas.Top="88" Width="22" Height="22" CornerRadius="11" Background="#132544" BorderBrush="#2563EB" BorderThickness="1.4" Cursor="Hand" Tag="X" MouseLeftButtonDown="VisualFrontButton_Click">
-                    <TextBlock Text="X" FontSize="10" FontWeight="Bold" Foreground="#60A5FA" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                  </Border>
-                  <Border x:Name="VisB" Canvas.Left="220" Canvas.Top="88" Width="22" Height="22" CornerRadius="11" Background="#3B151B" BorderBrush="#DC2626" BorderThickness="1.4" Cursor="Hand" Tag="B" MouseLeftButtonDown="VisualFrontButton_Click">
-                    <TextBlock Text="B" FontSize="10" FontWeight="Bold" Foreground="#F87171" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                  </Border>
-                  <Border x:Name="VisA" Canvas.Left="199" Canvas.Top="108" Width="22" Height="22" CornerRadius="11" Background="#102C1E" BorderBrush="#16A34A" BorderThickness="1.4" Cursor="Hand" Tag="A" MouseLeftButtonDown="VisualFrontButton_Click">
-                    <TextBlock Text="A" FontSize="10" FontWeight="Bold" Foreground="#4ADE80" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                  </Border>
-
-                  <!-- ===== BACK CONTROLLER SILHOUETTE (M1–M6) ===== -->
-                  <Path Data="M 334,48 C 352,38 488,38 506,48 C 526,60 538,118 530,174 C 526,204 504,218 486,208 C 470,198 462,168 444,164 L 396,164 C 378,168 370,198 354,208 C 336,218 314,204 310,174 C 302,118 314,60 334,48 Z"
-                        Fill="#111C33" Stroke="#2A3E66" StrokeThickness="2"/>
-
-                  <!-- Top Claw Bumpers: M1 (left side of pad = right on back view? Keep intuitive left=M1, right=M2) -->
-                  <Border x:Name="VisM1" Canvas.Left="344" Canvas.Top="34" Width="62" Height="26" CornerRadius="7" Background="#162642" BorderBrush="#3B558A" BorderThickness="1.5" Cursor="Hand" Tag="M1" MouseLeftButtonDown="VisualMButton_Click">
-                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
-                      <TextBlock Text="M1 " FontSize="10" FontWeight="Bold" Foreground="#94A3B8"/>
-                      <TextBlock x:Name="VisM1Val" Text="Ⓧ" FontSize="10.5" FontWeight="Bold" Foreground="#EEF3FF"/>
-                    </StackPanel>
-                  </Border>
-                  <Border x:Name="VisM2" Canvas.Left="434" Canvas.Top="34" Width="62" Height="26" CornerRadius="7" Background="#162642" BorderBrush="#3B558A" BorderThickness="1.5" Cursor="Hand" Tag="M2" MouseLeftButtonDown="VisualMButton_Click">
-                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
-                      <TextBlock Text="M2 " FontSize="10" FontWeight="Bold" Foreground="#94A3B8"/>
-                      <TextBlock x:Name="VisM2Val" Text="Ⓨ" FontSize="10.5" FontWeight="Bold" Foreground="#EEF3FF"/>
-                    </StackPanel>
-                  </Border>
-
-                  <!-- Rear Upper Paddles: M3 / M4 -->
-                  <Border x:Name="VisM3" Canvas.Left="342" Canvas.Top="92" Width="68" Height="30" CornerRadius="8" Background="#162642" BorderBrush="#22C55E" BorderThickness="2" Cursor="Hand" Tag="M3" MouseLeftButtonDown="VisualMButton_Click">
-                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-                      <TextBlock Text="M3" FontSize="9" FontWeight="Bold" Foreground="#94A3B8" HorizontalAlignment="Center"/>
-                      <TextBlock x:Name="VisM3Val" Text="Ⓐ" FontSize="11" FontWeight="Bold" Foreground="#4ADE80" HorizontalAlignment="Center"/>
-                    </StackPanel>
-                  </Border>
-                  <Border x:Name="VisM4" Canvas.Left="430" Canvas.Top="92" Width="68" Height="30" CornerRadius="8" Background="#162642" BorderBrush="#3B558A" BorderThickness="1.5" Cursor="Hand" Tag="M4" MouseLeftButtonDown="VisualMButton_Click">
-                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-                      <TextBlock Text="M4" FontSize="9" FontWeight="Bold" Foreground="#94A3B8" HorizontalAlignment="Center"/>
-                      <TextBlock x:Name="VisM4Val" Text="Ⓑ" FontSize="11" FontWeight="Bold" Foreground="#EEF3FF" HorizontalAlignment="Center"/>
-                    </StackPanel>
-                  </Border>
-
-                  <!-- Rear Lower Paddles: M5 / M6 -->
-                  <Border x:Name="VisM5" Canvas.Left="336" Canvas.Top="130" Width="74" Height="30" CornerRadius="8" Background="#162642" BorderBrush="#3B558A" BorderThickness="1.5" Cursor="Hand" Tag="M5" MouseLeftButtonDown="VisualMButton_Click">
-                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-                      <TextBlock Text="M5" FontSize="9" FontWeight="Bold" Foreground="#94A3B8" HorizontalAlignment="Center"/>
-                      <TextBlock x:Name="VisM5Val" Text="Clutch" FontSize="10.5" FontWeight="Bold" Foreground="#EEF3FF" HorizontalAlignment="Center"/>
-                    </StackPanel>
-                  </Border>
-                  <Border x:Name="VisM6" Canvas.Left="430" Canvas.Top="130" Width="74" Height="30" CornerRadius="8" Background="#162642" BorderBrush="#3B558A" BorderThickness="1.5" Cursor="Hand" Tag="M6" MouseLeftButtonDown="VisualMButton_Click">
-                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-                      <TextBlock Text="M6" FontSize="9" FontWeight="Bold" Foreground="#94A3B8" HorizontalAlignment="Center"/>
-                      <TextBlock x:Name="VisM6Val" Text="Clutch" FontSize="10.5" FontWeight="Bold" Foreground="#EEF3FF" HorizontalAlignment="Center"/>
-                    </StackPanel>
-                  </Border>
-
-                  <!-- Legend strip at bottom of canvas -->
-                  <StackPanel Canvas.Left="18" Canvas.Top="214" Orientation="Horizontal">
-                    <Ellipse Width="8" Height="8" Fill="#22C55E" VerticalAlignment="Center" Margin="0,0,5,0"/>
-                    <TextBlock Text="Seçili M tuşu / hedefi" FontSize="10" Foreground="#94A3B8" Margin="0,0,16,0"/>
-                    <Ellipse Width="8" Height="8" Fill="#38BDF8" VerticalAlignment="Center" Margin="0,0,5,0"/>
-                    <TextBlock Text="Canlı basılan tuş" FontSize="10" Foreground="#94A3B8" Margin="0,0,16,0"/>
-                    <TextBlock Text="💡 İpucu: Arka yüzden M1–M6 seçip ön yüzdeki hedef tuşa tıklayabilirsin." FontSize="10" Foreground="#6CA6FF"/>
-                  </StackPanel>
-                </Canvas>
-              </Viewbox>
-            </Border>
-          </DockPanel>
+        <Border Style="{StaticResource CardBorder}" Padding="20,18">
+          <Grid>
+            <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+            <StackPanel>
+              <TextBlock Text="Arka tuşlar ve pençeler" Style="{StaticResource CardTitle}" Margin="0"/>
+              <TextBlock Style="{StaticResource Hint}" Text="Değiştirmek istediğin tuşa tıkla. Kol, elinde tuttuğun gibi arkadan görünüyor."/>
+            </StackPanel>
+            <Viewbox Grid.Row="1" Margin="0,14,0,10" Stretch="Uniform">
+              <Border x:Name="BackPadHost" Background="Transparent"/>
+            </Viewbox>
+            <DockPanel Grid.Row="2">
+              <Button DockPanel.Dock="Right" Content="Kola tekrar yaz" Style="{StaticResource GhostBtn}" Click="ProfileApplyAll_Click"
+                      ToolTip="Bu profilin altı tuşunu kola yeniden gönderir (kol yanıt vermediyse)"/>
+              <TextBlock x:Name="RemapStatusText" Style="{StaticResource Hint}" FontSize="11.5" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" Text=""/>
+            </DockPanel>
+          </Grid>
         </Border>
 
-        <Grid Grid.Column="2">
-          <Grid.RowDefinitions><RowDefinition/><RowDefinition Height="14"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+        <Border Grid.Column="2" Style="{StaticResource CardBorder}" Padding="18,18">
+          <Grid>
+            <!-- nothing picked: ready layouts and per-game profiles -->
+            <DockPanel x:Name="RemapHomePanel">
+              <StackPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
+                <Border Height="1" Background="{StaticResource Line}" Margin="0,0,0,12"/>
+                <CheckBox x:Name="AutoGameProfilesCheck" Style="{StaticResource Switch}" Content="Oyuna göre profil değiştir"
+                          Checked="AutoGameProfiles_Changed" Unchecked="AutoGameProfiles_Changed"/>
+                <StackPanel x:Name="GameRulesPanel" Margin="0,8,0,0">
+                  <ItemsControl x:Name="GameRulesList">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate>
+                        <DockPanel Margin="0,0,0,2">
+                          <Button DockPanel.Dock="Right" Content="✕" Tag="{Binding Process}" Style="{StaticResource GhostBtn}" Padding="6,1"
+                                  ToolTip="Bağlantıyı kaldır" Click="GameRuleDelete_Click"/>
+                          <TextBlock Text="{Binding Display}" FontSize="12" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                        </DockPanel>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <Button Content="＋ Son açık oyunu bu profile bağla" Style="{StaticResource GhostBtn}" HorizontalAlignment="Left" Margin="-8,0,0,0" Click="GameRuleAdd_Click"/>
+                  <TextBlock x:Name="GameRuleStatus" Style="{StaticResource Hint}" FontSize="11.5" Margin="0,2,0,0"
+                             Text="Oyun öne gelince kol bu profile geçer."/>
+                </StackPanel>
+              </StackPanel>
 
-          <!-- Layouts -->
-          <Border Grid.Row="0" Style="{StaticResource CardBorder}" Padding="16,13">
-            <DockPanel>
-              <TextBlock DockPanel.Dock="Top" Text="Hazır düzenler" Style="{StaticResource CardTitle}" Margin="0,0,0,4"/>
-              <TextBlock DockPanel.Dock="Top" Style="{StaticResource Hint}" Margin="0,0,0,10" TextWrapping="Wrap"
-                         Text="Oyun türüne göre en çok önerilen düzenler. Uygula: seçili profile yükler ve kola yazar; sonra soldan tuş tuş değiştirebilirsin."/>
-              <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+              <TextBlock DockPanel.Dock="Top" Text="Hazır düzenler" Style="{StaticResource CardTitle}" Margin="0"/>
+              <TextBlock DockPanel.Dock="Top" Style="{StaticResource Hint}" Margin="0,0,0,8" Text="Oyun türünü seç, bu profile yüklensin. Sonra soldan tek tek değiştirebilirsin."/>
+              <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False" Margin="-10,0,-10,0">
                 <ItemsControl x:Name="RemapPresetList">
                   <ItemsControl.ItemTemplate>
                     <DataTemplate>
-                      <Border Background="#0F1829" CornerRadius="10" Padding="12,9" Margin="0,0,4,8" BorderBrush="{StaticResource Line}" BorderThickness="1">
+                      <Button Style="{StaticResource RowBtn}" Tag="{Binding Id}" ToolTip="{Binding Description}" Click="RemapPresetApply_Click">
                         <Grid>
                           <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                           <StackPanel>
-                            <WrapPanel>
-                              <Border Background="#1E3563" CornerRadius="5" Padding="6,1" Margin="0,0,6,0" VerticalAlignment="Center">
-                                <TextBlock Text="{Binding Genre}" FontSize="10.5" Foreground="#CFE0FF"/>
-                              </Border>
-                              <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="13" VerticalAlignment="Center"/>
-                            </WrapPanel>
-                            <TextBlock Text="{Binding Description}" Style="{StaticResource Hint}" FontSize="11.5" TextWrapping="Wrap" Margin="0,4,0,0"/>
-                            <TextBlock Text="{Binding Hints}" FontSize="11.5" Foreground="#A7F3D0" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="13"/>
+                            <TextBlock Text="{Binding Games}" Foreground="{StaticResource Muted}" FontSize="11.5" TextWrapping="Wrap" Margin="0,2,0,0"/>
                           </StackPanel>
-                          <Button Grid.Column="1" Content="Uygula" Tag="{Binding Id}" Style="{StaticResource SmallBtn}" Background="{StaticResource Accent}"
-                                  Margin="10,0,0,0" VerticalAlignment="Center" Click="RemapPresetApply_Click"/>
+                          <TextBlock Grid.Column="1" Text="✓" Foreground="{StaticResource Good}" FontWeight="Bold" FontSize="14" Margin="10,0,0,0"
+                                     VerticalAlignment="Center" Visibility="{Binding CheckVisibility}"/>
                         </Grid>
-                      </Border>
+                      </Button>
                     </DataTemplate>
                   </ItemsControl.ItemTemplate>
                 </ItemsControl>
               </ScrollViewer>
             </DockPanel>
-          </Border>
 
-          <!-- Per-game -->
-          <Border Grid.Row="2" Style="{StaticResource CardBorder}" Padding="16,13">
-            <StackPanel>
-              <DockPanel>
-                <CheckBox DockPanel.Dock="Right" x:Name="AutoGameProfilesCheck" Content="Açık" Foreground="#EEF3FF" VerticalAlignment="Center"
-                          Checked="AutoGameProfiles_Changed" Unchecked="AutoGameProfiles_Changed"/>
-                <TextBlock Text="Oyuna göre otomatik profil" Style="{StaticResource CardTitle}" Margin="0"/>
+            <!-- an M button picked: its job -->
+            <DockPanel x:Name="RemapPickerPanel" Visibility="Collapsed">
+              <DockPanel DockPanel.Dock="Top">
+                <Button DockPanel.Dock="Right" Content="✕" Style="{StaticResource GhostBtn}" VerticalAlignment="Top" ToolTip="Kapat"
+                        Click="RemapPickerClose_Click" AutomationProperties.Name="Kapat"/>
+                <StackPanel>
+                  <TextBlock x:Name="RemapPickerTitle" Text="M3" FontSize="20" FontWeight="SemiBold"/>
+                  <TextBlock x:Name="RemapPickerSub" Style="{StaticResource Hint}" Text="Sol üst pedal"/>
+                </StackPanel>
               </DockPanel>
-              <TextBlock x:Name="GameRuleStatus" Style="{StaticResource Hint}" TextWrapping="Wrap" Margin="0,4,0,8"
-                         Text="Oyunu bir kez öne getir, buraya dön ve bağla: o oyun öne geldiğinde kol seçili profile kendiliğinden geçer. Tanıdığım oyunlar için uygun düzeni önerir."/>
-              <Button Content="＋ Son öndeki oyunu seçili profile bağla" Style="{StaticResource SmallBtn}" Click="GameRuleAdd_Click" HorizontalAlignment="Left" Margin="0,0,0,8"/>
-              <ItemsControl x:Name="GameRulesList">
-                <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
-                <ItemsControl.ItemTemplate>
-                  <DataTemplate>
-                    <Border Background="#16233D" CornerRadius="6" Padding="8,3" Margin="0,0,6,6">
-                      <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="{Binding Display}" FontSize="11.5" Foreground="#EEF3FF" VerticalAlignment="Center"/>
-                        <Button Content="✕" Tag="{Binding Process}" Style="{StaticResource SmallBtn}" Background="#4D1D24" Margin="8,0,0,0" Padding="6,0"
-                                ToolTip="Bağlantıyı kaldır" Click="GameRuleDelete_Click"/>
-                      </StackPanel>
-                    </Border>
-                  </DataTemplate>
-                </ItemsControl.ItemTemplate>
-              </ItemsControl>
-            </StackPanel>
-          </Border>
-        </Grid>
+              <TextBlock DockPanel.Dock="Bottom" Style="{StaticResource Hint}" FontSize="11.5" Margin="0,8,0,0" Text="Seçtiğin anda kola yazılır."/>
+              <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False" Margin="0,12,-8,0">
+                <StackPanel x:Name="RemapTargetPanel"/>
+              </ScrollViewer>
+            </DockPanel>
+          </Grid>
+        </Border>
       </Grid>
 
-      <!-- ── 2. RW3 shortcuts ── -->
+      <!-- ── RW3 shortcuts ── -->
       <Grid x:Name="KeysPanelMine" Grid.Row="2" Visibility="Collapsed">
-        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="18"/><ColumnDefinition Width="310"/></Grid.ColumnDefinitions>
 
-        <Grid Grid.Column="0">
-          <Grid.RowDefinitions><RowDefinition/><RowDefinition Height="14"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-          <Border Grid.Row="0" Style="{StaticResource CardBorder}" Padding="16,13">
-            <DockPanel>
-              <TextBlock DockPanel.Dock="Top" Text="Hızlı ekle" Style="{StaticResource CardTitle}" Margin="0,0,0,4"/>
-              <TextBlock DockPanel.Dock="Top" Style="{StaticResource Hint}" Margin="0,0,0,10" TextWrapping="Wrap"
-                         Text="Tek tıkla hazır kol kısayolu. Hepsi ⧉ View ile başlar ve 1 saniye basılı tutulur, oyunda kazara çalışmaz."/>
-              <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
-                <ItemsControl x:Name="ShortcutTemplateList">
-                  <ItemsControl.ItemTemplate>
-                    <DataTemplate>
-                      <Border Background="#0F1829" CornerRadius="9" Padding="10,7" Margin="0,0,4,6" BorderBrush="{StaticResource Line}" BorderThickness="1">
-                        <Grid>
-                          <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                          <StackPanel>
-                            <TextBlock Text="{Binding Label}" FontWeight="SemiBold" FontSize="12.5"/>
-                            <TextBlock Text="{Binding ComboText}" FontSize="11.5" Foreground="#6CA6FF" Margin="0,2,0,0"/>
-                          </StackPanel>
-                          <Button Grid.Column="1" Content="{Binding ButtonText}" Tag="{Binding Key}" IsEnabled="{Binding CanAdd}" Style="{StaticResource SmallBtn}"
-                                  Background="#1D4D38" VerticalAlignment="Center" Click="ShortcutTemplateAdd_Click"/>
-                        </Grid>
-                      </Border>
-                    </DataTemplate>
-                  </ItemsControl.ItemTemplate>
-                </ItemsControl>
-              </ScrollViewer>
-            </DockPanel>
-          </Border>
-
-          <!-- Custom: capture a combo or a key, pick the action -->
-          <Border Grid.Row="2" Style="{StaticResource CardBorder}" Padding="16,13">
-            <StackPanel>
-              <DockPanel Margin="0,0,0,6">
-                <TextBlock DockPanel.Dock="Right" x:Name="ShortcutStatusText" Text="Hazır" FontSize="11.5" Foreground="{StaticResource Muted}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="260"/>
-                <TextBlock Text="Kendi kısayolunu oluştur" Style="{StaticResource CardTitle}" Margin="0"/>
-              </DockPanel>
-              <Grid Margin="0,2,0,8">
-                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="8"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                  <RadioButton x:Name="ShortcutKindPad" Content="🎮 Kol" GroupName="ShortcutKind" Style="{StaticResource DeviceChip}" Margin="0" IsChecked="True" Checked="ShortcutKind_Changed"/>
-                  <RadioButton x:Name="ShortcutKindKey" Content="⌨ Klavye" GroupName="ShortcutKind" Style="{StaticResource DeviceChip}" Checked="ShortcutKind_Changed"/>
-                </StackPanel>
-                <Border Grid.Column="2" Background="#0B1222" CornerRadius="8" Padding="10,5" BorderBrush="{StaticResource Line}" BorderThickness="1" VerticalAlignment="Center">
-                  <TextBlock x:Name="ShortcutCapturedText" Text="⧉ View + D-Pad ↑" FontWeight="SemiBold" FontSize="12.5" Foreground="#6CA6FF" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
-                </Border>
-                <Button Grid.Column="3" x:Name="ShortcutCaptureBtn" Content="🎯 Dinle" Style="{StaticResource SmallBtn}" Background="{StaticResource Accent}" Margin="6,0,0,0"
-                        Click="ShortcutCapture_Click" ToolTip="Bas: koldaki ya da klavyedeki tuş birleşimini yakalar"/>
-              </Grid>
-              <Grid x:Name="ShortcutHoldRow" Margin="0,0,0,8">
-                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
-                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                  <TextBlock Text="Basılı tut" Foreground="#CBD8F0" VerticalAlignment="Center" Margin="0,0,4,0"/>
-                  <RadioButton x:Name="ShortcutHold0" Content="1 sn" Tag="1000" GroupName="ShortcutHold" Style="{StaticResource DeviceChip}" IsChecked="True" Checked="ShortcutHold_Changed"/>
-                  <RadioButton x:Name="ShortcutHold400" Content="1.5 sn" Tag="1500" GroupName="ShortcutHold" Style="{StaticResource DeviceChip}" Checked="ShortcutHold_Changed"/>
-                  <RadioButton x:Name="ShortcutHold800" Content="2 sn" Tag="2000" GroupName="ShortcutHold" Style="{StaticResource DeviceChip}" Checked="ShortcutHold_Changed"/>
-                </StackPanel>
-                <CheckBox Grid.Column="1" x:Name="ShortcutsBackgroundCheck" Content="Oyun açıkken de çalışsın" Foreground="#CBD8F0" FontSize="11.5"
-                          HorizontalAlignment="Right" VerticalAlignment="Center" IsChecked="True" Checked="ShortcutsBackground_Changed" Unchecked="ShortcutsBackground_Changed"/>
-              </Grid>
-              <Grid>
-                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                <ComboBox x:Name="ShortcutActionCombo" MinHeight="30" DisplayMemberPath="Label" SelectedValuePath="Action"/>
-                <Button Grid.Column="1" x:Name="ShortcutAddBtn" Content="＋ Ekle" Style="{StaticResource SmallBtn}" Background="#1D4D38" Margin="8,0,0,0"
-                        Click="ShortcutAdd_Click"/>
-              </Grid>
-            </StackPanel>
-          </Border>
-        </Grid>
-
-        <Border Grid.Column="2" Style="{StaticResource CardBorder}" Padding="16,13">
+        <Border Style="{StaticResource CardBorder}" Padding="20,18">
           <DockPanel>
-            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
-              <Button DockPanel.Dock="Right" Content="↺ Varsayılanlar" Style="{StaticResource SmallBtn}" Click="ShortcutsRestoreDefaults_Click"
-                      ToolTip="Varsayılan kısayolları geri yükle"/>
-              <TextBlock Text="Kısayollarım" Style="{StaticResource CardTitle}" Margin="0"/>
-            </DockPanel>
-            <ScrollViewer x:Name="UserShortcutsPanel" VerticalScrollBarVisibility="Auto" Focusable="False">
-              <ItemsControl x:Name="UserShortcutsList">
+            <StackPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+              <TextBlock Text="RW3 kısayolları" Style="{StaticResource CardTitle}" Margin="0"/>
+              <TextBlock Style="{StaticResource Hint}" Text="Koldaki tuşlara birlikte 1 saniye basılı tut; oyunda kazara çalışmaz. Tuşları değiştirmek için üzerine tıkla."/>
+            </StackPanel>
+
+            <StackPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
+              <Border x:Name="ShortcutEditor" Visibility="Collapsed" Background="#0F1829" CornerRadius="12" Padding="14,12" Margin="0,0,0,12">
+                <StackPanel>
+                  <TextBlock Text="Yeni kısayol" FontWeight="SemiBold" Margin="0,0,0,10"/>
+                  <Grid Margin="0,0,0,8">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="86"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                    <TextBlock Text="Ne yapsın?" Foreground="{StaticResource Muted}" VerticalAlignment="Center"/>
+                    <ComboBox x:Name="ShortcutActionCombo" Grid.Column="1" MinHeight="30" DisplayMemberPath="Label" SelectedValuePath="Action" AutomationProperties.Name="Kısayolun görevi"/>
+                  </Grid>
+                  <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="86"/><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                    <TextBlock Text="Tuşlar" Foreground="{StaticResource Muted}" VerticalAlignment="Center"/>
+                    <Border Grid.Column="1" Style="{StaticResource SegBox}" Padding="2">
+                      <StackPanel Orientation="Horizontal">
+                        <RadioButton x:Name="ShortcutKindPad" Content="Kol" GroupName="ShortcutKind" Style="{StaticResource Seg}" IsChecked="True" Checked="ShortcutKind_Changed"/>
+                        <RadioButton x:Name="ShortcutKindKey" Content="Klavye" GroupName="ShortcutKind" Style="{StaticResource Seg}" Checked="ShortcutKind_Changed"/>
+                      </StackPanel>
+                    </Border>
+                    <TextBlock x:Name="ShortcutCapturedText" Grid.Column="2" Text="⧉ View + ↑" FontWeight="SemiBold" Foreground="#8FB2FF" Margin="12,0,8,0"
+                               VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                    <Button x:Name="ShortcutCaptureBtn" Grid.Column="3" Content="Tuşlara bas…" Style="{StaticResource SmallBtn}" Margin="0" Click="ShortcutCapture_Click"/>
+                  </Grid>
+                  <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+                    <Button Content="Vazgeç" Style="{StaticResource GhostBtn}" Margin="0,0,6,0" Click="ShortcutEditorCancel_Click"/>
+                    <Button x:Name="ShortcutAddBtn" Content="Ekle" Style="{StaticResource SmallBtn}" Background="{StaticResource Accent}" Margin="0" Click="ShortcutAdd_Click"/>
+                  </StackPanel>
+                </StackPanel>
+              </Border>
+              <DockPanel>
+                <Button x:Name="ShortcutNewBtn" Content="＋ Yeni kısayol" Style="{StaticResource SmallBtn}" Click="ShortcutNew_Click"/>
+                <CheckBox x:Name="ShortcutsBackgroundCheck" Style="{StaticResource Switch}" Content="Oyun açıkken de çalışsın" HorizontalAlignment="Right"
+                          VerticalAlignment="Center" IsChecked="True" Checked="ShortcutsBackground_Changed" Unchecked="ShortcutsBackground_Changed"/>
+              </DockPanel>
+              <TextBlock x:Name="ShortcutStatusText" Style="{StaticResource Hint}" FontSize="11.5" Margin="0,8,0,0" Text=""/>
+            </StackPanel>
+
+            <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+              <ItemsControl x:Name="ShortcutRowsList">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate>
-                    <Border Background="#0F1829" CornerRadius="9" Padding="10,8" Margin="0,0,4,7" BorderBrush="{StaticResource Line}" BorderThickness="1">
+                    <Border Padding="2,10" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1">
                       <Grid>
-                        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                        <CheckBox IsChecked="{Binding Enabled}" Tag="{Binding Id}" VerticalAlignment="Center" Margin="0,0,8,0" ToolTip="Açık / kapalı"
-                                  Checked="UserShortcutEnabled_Changed" Unchecked="UserShortcutEnabled_Changed"/>
-                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                          <TextBlock Text="{Binding ActionDisplay}" FontWeight="SemiBold" FontSize="12.5" Foreground="#EEF3FF" TextWrapping="Wrap"/>
-                          <WrapPanel Margin="0,3,0,0">
-                            <Border Background="#16233D" CornerRadius="5" Padding="5,1" Margin="0,0,5,0">
-                              <TextBlock Text="{Binding KindBadge}" FontSize="10.5" Foreground="#9FB3D9"/>
-                            </Border>
-                            <Border Background="#1E3563" CornerRadius="5" Padding="7,1">
-                              <TextBlock Text="{Binding TriggerDisplay}" FontWeight="Bold" FontSize="11.5" Foreground="#FFFFFF"/>
-                            </Border>
-                          </WrapPanel>
+                        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                        <StackPanel VerticalAlignment="Center" Opacity="{Binding LabelOpacity}">
+                          <TextBlock Text="{Binding Label}" FontSize="13" TextTrimming="CharacterEllipsis"/>
+                          <TextBlock Text="{Binding Sub}" FontSize="11" Foreground="{StaticResource Muted}" Visibility="{Binding SubVisibility}"/>
                         </StackPanel>
-                        <Button Grid.Column="2" Content="▶" Tag="{Binding Id}" Style="{StaticResource SmallBtn}" Margin="6,0,4,0" VerticalAlignment="Center"
-                                ToolTip="Şimdi dene" Click="UserShortcutTest_Click"/>
-                        <Button Grid.Column="3" Content="✕" Tag="{Binding Id}" Style="{StaticResource SmallBtn}" Background="#4D1D24" VerticalAlignment="Center"
-                                ToolTip="Sil" Click="UserShortcutDelete_Click"/>
+                        <Button Grid.Column="1" Content="{Binding Combo}" Tag="{Binding Key}" Style="{StaticResource KeyChip}" Margin="10,0,14,0" VerticalAlignment="Center"
+                                ToolTip="Tuşlarını değiştir" Click="ShortcutComboChange_Click"/>
+                        <CheckBox Grid.Column="2" Style="{StaticResource Switch}" IsChecked="{Binding On, Mode=OneWay}" Tag="{Binding Key}" VerticalAlignment="Center"
+                                  Click="ShortcutRowToggle_Click" ToolTip="Açık / kapalı"/>
+                        <Button Grid.Column="3" Content="✕" Tag="{Binding Key}" Style="{StaticResource GhostBtn}" Padding="6,2" Margin="6,0,0,0" VerticalAlignment="Center"
+                                Visibility="{Binding DeleteVisibility}" ToolTip="Sil" Click="ShortcutRowDelete_Click"/>
                       </Grid>
                     </Border>
                   </DataTemplate>
@@ -932,38 +641,26 @@
             </ScrollViewer>
           </DockPanel>
         </Border>
-      </Grid>
 
-      <!-- ── 3. The pad's own shortcuts ── -->
-      <Border x:Name="KeysPanelPad" Grid.Row="2" Style="{StaticResource CardBorder}" Padding="16,13" Visibility="Collapsed">
-        <DockPanel>
-          <TextBlock DockPanel.Dock="Top" Text="Kolun kendi kısayolları" Style="{StaticResource CardTitle}" Margin="0,0,0,4"/>
-          <TextBlock DockPanel.Dock="Top" Style="{StaticResource Hint}" Margin="0,0,0,10" TextWrapping="Wrap"
-                     Text="Bunlar kolun kendi yazılımında: Fn tuşuyla çalışır, RW3 kapalıyken ve konsolda da geçerlidir, değiştirilemez. Yanında düğmesi olanların RW3 sürümünü de ekleyebilirsin (View ile, istediğin tuşa taşınabilir)."/>
-          <ScrollViewer x:Name="HardwareShortcutsPanel" VerticalScrollBarVisibility="Auto" Focusable="False">
-            <ItemsControl x:Name="BuiltInShortcutsList">
-              <ItemsControl.ItemTemplate>
-                <DataTemplate>
-                  <Border Background="#0F1829" CornerRadius="9" Padding="12,9" Margin="0,0,4,7" BorderBrush="{StaticResource Line}" BorderThickness="1">
-                    <Grid>
-                      <Grid.ColumnDefinitions><ColumnDefinition Width="230"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                      <StackPanel VerticalAlignment="Center">
-                        <TextBlock Text="{Binding Category}" FontSize="10.5" Foreground="{StaticResource Muted}"/>
-                        <Border Background="#17284A" CornerRadius="5" Padding="7,2" Margin="0,3,0,0" HorizontalAlignment="Left">
-                          <TextBlock Text="{Binding Combo}" FontWeight="Bold" FontSize="11.5" Foreground="#6CA6FF"/>
-                        </Border>
-                      </StackPanel>
-                      <TextBlock Grid.Column="1" Text="{Binding Description}" FontSize="12" Foreground="#EEF3FF" TextWrapping="Wrap" VerticalAlignment="Center" Margin="10,0"/>
-                      <Button Grid.Column="2" Content="＋ RW3'e ekle" Tag="{Binding RelatedKey}" Visibility="{Binding RelatedVisibility}" Style="{StaticResource SmallBtn}"
-                              VerticalAlignment="Center" Click="ShortcutTemplateAdd_Click" ToolTip="Bunun RW3 kısayolunu ekler (View ile)"/>
-                    </Grid>
-                  </Border>
-                </DataTemplate>
-              </ItemsControl.ItemTemplate>
-            </ItemsControl>
-          </ScrollViewer>
-        </DockPanel>
-      </Border>
+        <Border Grid.Column="2" Style="{StaticResource CardBorder}" Padding="20,18">
+          <DockPanel>
+            <TextBlock DockPanel.Dock="Top" Text="Kolun kendi kısayolları" Style="{StaticResource CardTitle}" Margin="0"/>
+            <TextBlock DockPanel.Dock="Top" Style="{StaticResource Hint}" Margin="0,0,0,12" Text="Fn tuşuyla çalışır, RW3 kapalıyken de. Bunlar değiştirilemez."/>
+            <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+              <ItemsControl x:Name="BuiltInShortcutsList">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <StackPanel Margin="0,0,0,12">
+                      <TextBlock Text="{Binding Description}" FontSize="12.5" TextWrapping="Wrap"/>
+                      <TextBlock Text="{Binding Combo}" FontSize="12" FontWeight="SemiBold" Foreground="#8FB2FF" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                    </StackPanel>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+          </DockPanel>
+        </Border>
+      </Grid>
     </Grid>
 
     <!-- ===================== TEST ===================== -->

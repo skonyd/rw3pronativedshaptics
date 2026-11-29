@@ -37,6 +37,6 @@ exact order, so each layout is a starting point to change by hand:
 
 ## Per-game profiles
 
-*Oyuna göre otomatik profil* (Tuşlar & Kısayollar): a game bound to a profile slot switches the pad to that slot when
+*Oyuna göre profil değiştir* (Tuşlar & Kısayollar → Arka tuşlar, with no button picked): a game bound to a profile slot switches the pad to that slot when
 its window comes to the front (class 0x05, command 0x04; one command, the slot keeps its own M1–M6 and lighting).
 Known games (`RemapPresets.SuggestFor`, by process name) get a layout suggested when they are bound.

@@ -88,36 +88,27 @@ public static class ShortcutManager
         (ButtonDpadDown, "D-Pad ↓"),
         (ButtonDpadLeft, "D-Pad ←"),
         (ButtonDpadRight, "D-Pad →"),
-        (ButtonA, "Ⓐ"),
-        (ButtonB, "Ⓑ"),
-        (ButtonX, "Ⓧ"),
-        (ButtonY, "Ⓨ")
+        (ButtonA, "A"),
+        (ButtonB, "B"),
+        (ButtonX, "X"),
+        (ButtonY, "Y")
     ];
 
+    /// <summary>The pad's own Fn shortcuts (firmware, work without RW3). RelatedTemplate: the RW3 shortcut that does the
+    /// same thing, if any.</summary>
     public static IReadOnlyList<BuiltInShortcutInfo> BuiltInShortcuts { get; } =
     [
-        new("Titreşim (Her Yerde)", "Fn + LB / RB",
-            "Kolun dahili titreşim (haptik / rumble) şiddetini kademeli azaltır veya artırır (7 kademe: %0 ↔ %17 ↔ %33 ↔ %50 ↔ %67 ↔ %83 ↔ %100).", "vib-up"),
-        new("Chroma RGB (Her Yerde)", "Fn + ☰ (Menü) + ⧉ (View)",
-            "Chroma RGB aydınlatma efektleri arasında geçiş yapar (Sabit ↔ Spektrum ↔ Kapalı).", "rgb-next"),
-        new("Chroma RGB (Her Yerde)", "Fn + ☰ (Menü) + D-Pad ↑ / ↓",
-            "Chroma RGB parlaklığını kademeli artırır veya azaltır (5 kademe: %0 ↔ %25 ↔ %50 ↔ %75 ↔ %100).", "rgb-bright-up"),
-        new("Chroma RGB (Her Yerde)", "Fn + ☰ (Menü) + D-Pad ← / →",
-            "RGB Sabit (Static) modundayken hazır renk paleti arasında önceki / sonraki renge geçer."),
-        new("Chroma RGB (Her Yerde)", "Fn + ☰ (Menü) + LB / RB",
-            "RGB Spektrum modundayken animasyon hızını / alt modunu değiştirir."),
-        new("Profiller (Her Yerde)", "Fn + Ⓐ / Ⓑ / Ⓧ / Ⓨ",
-            "Kolun dahili hafızasındaki Profiller (Profil 1 – Profil 4) arasında anında geçiş yapar."),
-        new("3.5 mm Kulaklık (Her Yerde)", "Fn + D-Pad ↑ / ↓",
-            "Kola takılı 3.5 mm kulaklığın ses seviyesini artırır / azaltır (☰ Menü basılı değilken)."),
-        new("3.5 mm Kulaklık (Her Yerde)", "Fn + D-Pad ← / →",
-            "3.5 mm kulaklık oyun / sohbet ses dengesini ayarlar (☰ Menü basılı değilken)."),
-        new("3.5 mm Kulaklık (Her Yerde)", "Fn + ⧉ (View)",
-            "3.5 mm kulaklık mikrofonunu sessize alır / açar (☰ Menü basılı değilken)."),
-        new("Bağlantı Modu (Her Yerde)", "○ (Razer) + ☰ (Menü) + Ⓐ (2 sn basılı)",
-            "Kolu Xbox modundan PC moduna geçirir (bağlantı kesilip PC modunda yeniden bağlanır)."),
-        new("Bağlantı Modu (Her Yerde)", "○ (Razer) + ☰ (Menü) + Ⓑ (2 sn basılı)",
-            "Kolu Bluetooth / Kablosuz eşleştirme moduna alır veya bağlantıyı yeniler.")
+        new("Titreşim", "Fn + LB / RB", "Titreşimi azalt / artır", "vib-up"),
+        new("Işık", "Fn + ☰ Menü + ⧉ View", "Sonraki ışık efekti", "rgb-next"),
+        new("Işık", "Fn + ☰ Menü + ↑ / ↓", "Işık parlaklığı", "rgb-bright-up"),
+        new("Işık", "Fn + ☰ Menü + ← / →", "Sabit efektte rengi değiştir"),
+        new("Işık", "Fn + ☰ Menü + LB / RB", "Efektin hızı"),
+        new("Profil", "Fn + A / B / X / Y", "Profil 1–4'e geç"),
+        new("Kulaklık", "Fn + ↑ / ↓", "3.5 mm kulaklığın sesi"),
+        new("Kulaklık", "Fn + ← / →", "Oyun / sohbet ses dengesi"),
+        new("Kulaklık", "Fn + ⧉ View", "Mikrofonu kapat / aç"),
+        new("Bağlantı", "Razer + ☰ Menü + A (2 sn)", "PC moduna geç"),
+        new("Bağlantı", "Razer + ☰ Menü + B (2 sn)", "Eşleştirme moduna geç")
     ];
 
     public static IReadOnlyList<ShortcutAction> AllActions { get; } = Enum.GetValues<ShortcutAction>();
@@ -148,23 +139,23 @@ public static class ShortcutManager
 
     public static string ActionLabel(ShortcutAction action) => action switch
     {
-        ShortcutAction.VibrationLevelUp => "Titreşim gücünü artır (+%25)",
-        ShortcutAction.VibrationLevelDown => "Titreşim gücünü azalt (-%25)",
-        ShortcutAction.CycleOutputLevel => "Titreşim gücünü döndür (%25 → %50 → %75 → %100)",
-        ShortcutAction.RgbBrightnessUp => "RGB parlaklığını artır (+%25)",
-        ShortcutAction.RgbBrightnessDown => "RGB parlaklığını azalt (-%25)",
-        ShortcutAction.ToggleRgbPower => "RGB Işıkları Aç / Kapat",
-        ShortcutAction.CycleRgbEffect => "Sonraki RGB Efektine Geç",
-        ShortcutAction.TogglePalmAudio => "Sesten avuç titreşimini Aç / Kapat",
-        ShortcutAction.ToggleMelody => "Melodi modunu Aç / Kapat",
-        ShortcutAction.CycleOutput => "Sonraki sanal kol moduna geç",
-        ShortcutAction.OutputPhysical => "Kol modu: Kolun kendisi (Wolverine)",
-        ShortcutAction.OutputXbox360 => "Kol modu: Xbox 360 (XInput)",
-        ShortcutAction.OutputXboxSeries => "Kol modu: Xbox Series (Tetikli)",
+        ShortcutAction.VibrationLevelUp => "Titreşimi artır (+%25)",
+        ShortcutAction.VibrationLevelDown => "Titreşimi azalt (−%25)",
+        ShortcutAction.CycleOutputLevel => "Titreşim gücünü döndür (%25 → %100)",
+        ShortcutAction.RgbBrightnessUp => "Işığı parlat (+%25)",
+        ShortcutAction.RgbBrightnessDown => "Işığı kıs (−%25)",
+        ShortcutAction.ToggleRgbPower => "Işığı aç / kapat",
+        ShortcutAction.CycleRgbEffect => "Sonraki ışık efekti",
+        ShortcutAction.TogglePalmAudio => "Sesten titreşimi aç / kapat",
+        ShortcutAction.ToggleMelody => "Melodi modunu aç / kapat",
+        ShortcutAction.CycleOutput => "Sonraki sanal kol modu",
+        ShortcutAction.OutputPhysical => "Kol modu: kolun kendisi",
+        ShortcutAction.OutputXbox360 => "Kol modu: Xbox 360",
+        ShortcutAction.OutputXboxSeries => "Kol modu: Xbox Series",
         ShortcutAction.OutputDualShock4 => "Kol modu: PS4 (DualShock 4)",
-        ShortcutAction.OutputDualSense => "Kol modu: DualSense (PS5)",
-        ShortcutAction.SwitchToXboxMode => "Kolu PC modundan Xbox moduna geçir",
-        ShortcutAction.ToggleWindowVisibility => "RW3 penceresini Göster / Gizle",
+        ShortcutAction.OutputDualSense => "Kol modu: PS5 (DualSense)",
+        ShortcutAction.SwitchToXboxMode => "Kolu Xbox moduna geçir",
+        ShortcutAction.ToggleWindowVisibility => "RW3 penceresini göster / gizle",
         _ => action.ToString()
     };
 
@@ -233,7 +224,8 @@ public static class ShortcutManager
         return count;
     }
 
-    public static string FormatControllerCombo(ushort mask, int holdMs = 0)
+    /// <summary>The buttons alone, e.g. "⧉ View + RB" (no hold time).</summary>
+    public static string FormatButtons(ushort mask)
     {
         if (mask == 0) return "Tuş seçilmedi";
         var parts = new List<string>();
@@ -242,7 +234,13 @@ public static class ShortcutManager
             if ((mask & bit) != 0) parts.Add(label);
         }
         if (parts.Count == 0) parts.Add($"0x{mask:X4}");
-        string combo = string.Join(" + ", parts);
+        return string.Join(" + ", parts);
+    }
+
+    public static string FormatControllerCombo(ushort mask, int holdMs = 0)
+    {
+        if (mask == 0) return "Tuş seçilmedi";
+        string combo = FormatButtons(mask);
         holdMs = ControllerShortcutTracker.EffectiveHoldMs(holdMs);
         if (holdMs >= 200)
             combo += $" ({holdMs / 1000.0:0.#} sn basılı)";
