@@ -95,6 +95,26 @@ in every case. This is a fixture boundary, not proof of a device firmware bug or
 successful application recovery. Host enumeration, configuration, console
 authentication and reopening a fully initialized audio class are still open.
 
+The next boundary is now mapped from stock initialized data, rather than a
+guessed replacement callback. Original setup `0x9400` selects config
+`0x200004AC` for nonzero mode byte `0x20001057` (PC), or `0x2000076C` for zero
+(Xbox), and calls class initialization `0x25AD4`. That routine registers the
+class notification wrapper `0x2597D` through device initialization `0x26AC0`.
+The wrapper initializes control endpoints on reset, dispatches class reset
+events, then calls the actual config's device callback.
+
+| Stock configuration | Device callback | Initial class records |
+| --- | --- | --- |
+| PC | `0x29075` | 5 records, including class audio callbacks `0x23A25` |
+| Xbox | `0x253C1` | 2 records: `0x25E95` and audio callback `0x28C81` |
+
+[Standalone mapping](validation/20261130-usb-class-map.json) checks the original
+initialized-data copy `0x8EBC(0x37200, 0x20000000, 0xA00)` against zero and `A5`
+RAM patterns. Both yield identical config/callback records. This is additional
+mapping evidence, not a 40th acceptance stage or execution of full class setup.
+Next run that real initialization and reset chain, preserving explicit failures
+at host configuration and authentication boundaries.
+
 ## Reproduce and accepted scope
 
 ```powershell
@@ -116,3 +136,6 @@ All eight previous input hashes, runtime/source manifests, transitive imports an
 report hashes are recorded or checked; the supervisor is a separate ninth input.
 The stock firmware still lacks a verified complete bootloader/recovery path.
 Whole-device equivalence, physical safety and a flashable image remain false.
+
+Windows CI for source `7b0b20b` passes 585 desktop contracts, WPF and
+the package job: [run 46499363071](https://github.com/skonyd/rw3pronativedshaptics/actions/runs/46499363071). Release is skipped.

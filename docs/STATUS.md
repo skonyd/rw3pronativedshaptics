@@ -518,6 +518,10 @@ Current desktop verification (2026-11-27): main `5ff0450`, CI
 job is skipped; this is not a published release or physical validation.
 Older missing-ChromaEffect failures below are historical source outcomes.
 
+Published firmware-source commit `7b0b20b` also passes Windows CI
+`46499363071`: 585 contracts, WPF and the package job pass. The release
+job is skipped; no published release or physical firmware proof follows.
+
 Published firmware-source commit `6f73fed` also passes Windows CI
 `46494926717`: 585 contracts, WPF and the package job pass. The release
 job is skipped; no published release or physical firmware proof follows.

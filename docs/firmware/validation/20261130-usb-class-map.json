@@ -1,0 +1,68 @@
+{
+  "date": "2026-11-30",
+  "stock_sha256": "d19550cf434da3e3ae3c7e8e46f23e5c5f61274a0a462bf81b768c3953a1aee8",
+  "evidence": "static mapping plus original initialized-data copy under two dirty patterns",
+  "scatter_copy": {
+    "entry": "0x8ebc",
+    "source": "0x37200",
+    "destination": "0x20000000",
+    "bytes": 2560
+  },
+  "class_init_entry": "0x25ad4",
+  "device_init_entry": "0x26ac0",
+  "class_notification_wrapper": "0x2597d",
+  "mode_selector": "0x20001057; nonzero selects PC config, zero selects Xbox config",
+  "modes": {
+    "pc": {
+      "config_address": "0x200004ac",
+      "device_callback": "0x29075",
+      "class_count": 5,
+      "classes": [
+        {
+          "class_callback": "0x280c1",
+          "initial_handle": "0x0",
+          "class_descriptor": "0x200004b8"
+        },
+        {
+          "class_callback": "0x23a25",
+          "initial_handle": "0x0",
+          "class_descriptor": "0x20000154"
+        },
+        {
+          "class_callback": "0x23a25",
+          "initial_handle": "0x0",
+          "class_descriptor": "0x2000015c"
+        },
+        {
+          "class_callback": "0x269b9",
+          "initial_handle": "0x0",
+          "class_descriptor": "0x200002d8"
+        },
+        {
+          "class_callback": "0x0",
+          "initial_handle": "0x0",
+          "class_descriptor": "0x0"
+        }
+      ]
+    },
+    "xbox": {
+      "config_address": "0x2000076c",
+      "device_callback": "0x253c1",
+      "class_count": 2,
+      "classes": [
+        {
+          "class_callback": "0x25e95",
+          "initial_handle": "0x0",
+          "class_descriptor": "0x2000028c"
+        },
+        {
+          "class_callback": "0x28c81",
+          "initial_handle": "0x0",
+          "class_descriptor": "0x20000464"
+        }
+      ]
+    }
+  },
+  "complete_class_initialization_executed": false,
+  "reset_or_enumeration_recovery_proven": false
+}

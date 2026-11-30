@@ -14,8 +14,11 @@ to [EXPERIMENTS.md](EXPERIMENTS.md).
   timeout and reset initialization remain open. Five USB reset IRQ cases now
   run original SDK cleanup, but the narrow audio callback returns5; full
   application reset/reconfiguration, enumeration and authentication are not
-  established. Next trace and initialize the actual device/class reset
-  callback and prove new audio reception without host-written healthy state.
+  established. E-20261130-195 maps actual class wrapper2597D and PC/Xbox
+  device callbacks29075/253C1 through original initialized config tables.
+  Next execute their actual initialization/reset chain and prove new audio
+  reception without host-written healthy state; the mapping alone is not
+  complete class setup or another acceptance stage.
   See [scope and commands](../firmware/FOREGROUND_LEASE_AND_USB_RESET.md) and
   [39-contract record](../firmware/validation/20261130-lease-reset.json):
   two fresh stages and 37 audited reuses. No controller write occurred.
@@ -375,7 +378,9 @@ Later app commits resolve the build blocker: main 5ff0450 / CI 45876635460
 passes 585 contracts, WPF and the package job. The release job is skipped.
 The old source-specific failure notes below remain history; these results
 do not establish whole-device firmware equivalence.
-Latest firmware-source CI is also green: 6f73fed / 46494926717, 585 contracts
+Latest firmware-source CI is also green: 7b0b20b / 46499363071, 585 contracts
+and package job pass (E-20261130-194); release job skipped.
+Earlier firmware-source CI was also green: 6f73fed / 46494926717, 585 contracts
 and package job pass (E-20261130-184); release job skipped.
 Earlier firmware-source CI was also green: daef69d / 46296028829, 585 contracts
 and package job pass (E-20261129-172); release job skipped.

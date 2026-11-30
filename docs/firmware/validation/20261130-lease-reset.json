@@ -1732,5 +1732,17 @@
     "Existing stream input/encoding algorithm remains unchanged, fixed-pitch and lossy; earlier results retain their scope",
     "Real memory/channel allocation, integrated runtime commands, reset initialization, physical motor stop, bootloader acceptance and recovery remain unverified",
     "No device firmware, driver or service changed"
-  ]
+  ],
+  "desktop_ci_after_source_publication": {
+    "run_id": 46499363071,
+    "source_commit": "7b0b20bfb07adaebf1b5228e2d2a0436989da120",
+    "conclusion": "success",
+    "app_contracts_passed": 585,
+    "app_contracts_failed": 0,
+    "wpf_build_passed": true,
+    "package_job_passed": true,
+    "release_job": "skipped",
+    "firmware_fresh_stages": 2,
+    "firmware_audited_reused_stages": 37
+  }
 }
