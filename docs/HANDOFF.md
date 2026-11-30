@@ -369,12 +369,36 @@ independent elapsed-time motor stop are still open. The new module is opt-in,
 addresses. The two fixed output pitches remain lossy; no physical fidelity,
 full-device equivalence or flashable readiness is claimed. No device was flashed.
 
-Latest [validation](firmware/validation/20261130-dsp-stream.json): 37 contracts,
+Stream milestone [validation](firmware/validation/20261130-dsp-stream.json): 37 contracts,
 four fresh normal/-O stages and 33 audited report reuses. Earlier single-slot
 results remain available as loss-bearing baseline evidence. Use the optional
 `--stream-dsp`/`--stream-elf` pair; do not replace the positional legacy module.
 Next: independent output stop, bus reset, unconfigured DMA faults, real memory
 placement and runtime commands. Bootloader/recovery gates remain unverified.
+
+The [foreground lease/reset continuation](firmware/FOREGROUND_LEASE_AND_USB_RESET.md)
+adds a separate compiled 534-byte supervisor. In the supplied 96 MHz fixture,
+its MRT channel-1 deadline stops audio publication while the main foreground
+is stalled. The output differs from the disabled-supervisor PWM control. A
+separate CPI7 stall accounts for 709,280 instructions and 615 checked IRQ returns;
+the 40 ms experimental deadline completes with 49,942 modeled cycles of service
+delay, while the software counter remains below 250. Nine behavioral cases and
+four installation guards cover renewal, fresh restart, game priority, occupied
+decoder retry and explicit failure to stop while the IRQ is masked. This is
+not a physical/global-mask stop guarantee or a production timeout choice.
+Five original USB reset cases now clear descriptors and endpoint registrations,
+but the retained narrow audio fixture callback returns status 5. Full application
+reset/re-enumeration/authentication recovery remains unproven. No hardware was
+changed. The [latest validation](firmware/validation/20261130-lease-reset.json)
+has 39 contracts: two fresh normal/-O stages plus 37 audited unchanged report
+reuses, not 39 reruns. Real memory/timer placement, runtime commands, physical
+stop, bootloader acceptance and recovery still prevent flashable readiness.
+
+Use `--lease-dsp` only together with both stream inputs; keep the positional
+legacy DSP. `build_audio_lease_replay.ps1` builds the separate supervisor.
+The lease uses an explicitly unused channel and simulator-only memory, so it
+does not establish board startup or physical shutdown. Preserve the reset
+callback status-5 boundary; do not call SDK cleanup full application recovery.
 
 Desktop update 2026-11-27: main 5ff0450 / CI 45876635460 now passes
 585 contracts, WPF and package checks following later app commits.

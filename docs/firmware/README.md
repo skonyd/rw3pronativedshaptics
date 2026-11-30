@@ -29,6 +29,13 @@ stale-frame guard negatives and 16 connected EPSKIP conditions. Its
 normal/-O stages plus 33 audited report reuses**, not 37 reruns. This is
 simulator-only, fixed-pitch/lossy, not a flashable image or physical equivalence.
 
+The later [foreground lease and USB reset stage](FOREGROUND_LEASE_AND_USB_RESET.md)
+adds a compiled experimental deadline for foreground stalls, explicit masked/
+busy-stop limits, and original USB reset IRQ/SDK cleanup with application
+callback rejection retained. [Latest validation](validation/20261130-lease-reset.json):
+39 contracts, two fresh normal/-O stages and 37 audited report reuses. This
+does not establish physical motor safety or full application reset recovery.
+
 ## Reproduce
 
 ```bash
@@ -56,12 +63,14 @@ $lab = 'TestResults/firmware-lab'
 python -B tools/firmware/run_simulator_suite.py "$lab/images" "$lab/suite-build/audio_haptics.bin" "$lab/wired.pcap" "$lab/dongle.pcap" --active-stereo-excerpt 3000
 ```
 
-The default suite now has 35 stages. To include the two optional stream
-candidate stages (37 total), build `build_audio_stream_replay.ps1`, then pass
+The default suite now has 36 stages. To include the two optional stream
+candidate stages (38 total), build `build_audio_stream_replay.ps1`, then pass
 both `--stream-dsp <audio_haptics_stream.bin>` and `--stream-elf
 <audio_haptics_stream.elf>`. Keep the legacy binary as the positional DSP input;
 the two versions have different memory contracts. Exact commands and limits:
 [DMA stream reproduction](DMA_DSP_STREAM.md#reproduce-and-provenance).
+Add `--lease-dsp <audio_haptics_lease.bin>` with both stream inputs for the
+39th stage: [lease reproduction](FOREGROUND_LEASE_AND_USB_RESET.md#reproduce-and-accepted-scope).
 
 The default USB addresses are 1 for wired and 9 for HyperSpeed. Pass
 `--wired-usb-address` and `--dongle-usb-address` for other captures.

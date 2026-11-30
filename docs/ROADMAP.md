@@ -2,7 +2,7 @@
 
 **Firmware lab, 2026-11-30:** [Cortex-M IRQ/FP replay](firmware/CORTEX_M_IRQ.md),
 [DMA/DSP preemption](firmware/DMA_DSP_PREEMPTION.md) and the
-[37-stage validation, four fresh/33 audited reuse](firmware/validation/20261130-dsp-stream.json)
+[39-stage validation, two fresh/37 audited reuse](firmware/validation/20261130-lease-reset.json)
 extend the stock/candidate simulator with original DMA and nested motor
 handlers on an explicitly selected M4. The new
 [compiled Sensa publisher](firmware/COMPILED_SENSA_PUBLICATION.md) removes
@@ -64,7 +64,12 @@ oracle in the accepted scenes. A 32-entry bounded queue, fault generation guard,
 configured USB/DMA decode window and emulator-only USB acknowledgement patch
 prevent observed losses. Sixteen connected EPSKIP cases also pass; an absent
 handshake remains a bounded failure. These fixes do not preserve phase or
-arbitrary source pitches. Next close bus reset, independent output stop,
+arbitrary source pitches. The [separate lease/reset stage](firmware/FOREGROUND_LEASE_AND_USB_RESET.md)
+now stops stalled foreground audio using a supplied 40 ms hardware-channel
+deadline and retains masked-IRQ/occupied-decoder deferral limits. The original
+USB reset clears SDK descriptors, but the narrow fixture's application callback
+rejects event1 with status5. Next close full application reset/re-enumeration,
+masked-interrupt hardware shutdown, physical output stop,
 unconfigured DMA faults, real placement, runtime commands, unexecuted/physical timing and establish
 gate/button meanings, complete game reports,
 actual IRQ0 setup, full loop/IRQ timing, an independent

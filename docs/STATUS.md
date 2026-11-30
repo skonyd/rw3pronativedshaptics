@@ -22,6 +22,24 @@ Updated 2026-11-30. For the work history and next steps when switching AI tools,
 
 ## Firmware lab
 
+The [foreground lease/reset continuation](firmware/FOREGROUND_LEASE_AND_USB_RESET.md)
+adds a separate compiled 534-byte supervisor. In the supplied 96 MHz fixture,
+its MRT channel-1 deadline stops audio publication while the main foreground
+is stalled. The output differs from the disabled-supervisor PWM control. A
+separate CPI7 stall accounts for 709,280 instructions and 615 checked IRQ returns;
+the 40 ms experimental deadline completes with 49,942 modeled cycles of service
+delay, while the software counter remains below 250. Nine behavioral cases and
+four installation guards cover renewal, fresh restart, game priority, occupied
+decoder retry and explicit failure to stop while the IRQ is masked. This is
+not a physical/global-mask stop guarantee or a production timeout choice.
+Five original USB reset cases now clear descriptors and endpoint registrations,
+but the retained narrow audio fixture callback returns status 5. Full application
+reset/re-enumeration/authentication recovery remains unproven. No hardware was
+changed. The [latest validation](firmware/validation/20261130-lease-reset.json)
+has 39 contracts: two fresh normal/-O stages plus 37 audited unchanged report
+reuses, not 39 reruns. Real memory/timer placement, runtime commands, physical
+stop, bootloader acceptance and recovery still prevent flashable readiness.
+
 The [DMA-fed stream candidate](firmware/DMA_DSP_STREAM.md), completed
 2026-11-30, fixes a measured legacy ingestion loss: only 15 of 48 blocks reached
 the old single-slot DSP. The separate candidate processes all 448 source blocks
@@ -150,7 +168,7 @@ scenes check independent USB/DMA deadlines, original foreground Sensa decoding,
 440 PWM sample deadlines per scene, channel/trigger isolation and final drain.
 Fractional clock conservation rejects missing or double-charged time. This is
 supplied CPI7 timing in a steady-state fixture, not silicon or full-boot proof.
-The [latest combined validation](firmware/validation/20261130-dsp-stream.json)
+The [stream milestone validation](firmware/validation/20261130-dsp-stream.json)
 covers 37 contracts: four fresh stages run normally and with `-O`, plus 33
 audited unchanged report reuses. This is not 37 fresh executions. The new stream
 binary/ELF are tracked separately from the unchanged legacy DSP input. Local WPF

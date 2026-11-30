@@ -152,3 +152,10 @@ safe readback/recovery and physical timing prevent a flashable readiness claim.
 
 Windows CI for source `6f73fed` passes 585 desktop contracts, WPF and
 the package job: [run 46494926717](https://github.com/skonyd/rw3pronativedshaptics/actions/runs/46494926717). Release is skipped.
+
+Later continuation: [foreground lease and USB reset](FOREGROUND_LEASE_AND_USB_RESET.md)
+narrows the stalled-foreground stop gap with a separate compiled supervisor.
+Masked interrupts and an occupied decoder remain explicit limits. Original
+USB reset clears SDK state but does not prove complete application recovery.
+The [39-contract record](validation/20261130-lease-reset.json) retains this
+stream milestone unchanged and adds two fresh normal/-O stages.

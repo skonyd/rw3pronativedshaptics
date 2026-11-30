@@ -5,6 +5,21 @@ to [EXPERIMENTS.md](EXPERIMENTS.md).
 
 ## Firmware audio-to-haptics
 
+- E-20261130-190..193: the separate compiled MRT channel-1 supervisor now
+  stops foreground-stalled audio under a deliverable IRQ. Nine behavioral
+  conditions, four installation guards and one CPI7 instruction-timed stall
+  pass normal/-O. This narrows the independent-stop gap; PRIMASK/BASEPRI/NVIC
+  blockage prevents it, and an occupied decoder explicitly defers until its
+  consumer IRQs resume. Real timer availability, physical stop, a production
+  timeout and reset initialization remain open. Five USB reset IRQ cases now
+  run original SDK cleanup, but the narrow audio callback returns5; full
+  application reset/reconfiguration, enumeration and authentication are not
+  established. Next trace and initialize the actual device/class reset
+  callback and prove new audio reception without host-written healthy state.
+  See [scope and commands](../firmware/FOREGROUND_LEASE_AND_USB_RESET.md) and
+  [39-contract record](../firmware/validation/20261130-lease-reset.json):
+  two fresh stages and 37 audited reuses. No controller write occurred.
+
 - E-20261129-180 and E-20261130-180..183: legacy input loss is now measured
   (15/48 processed); the separate DMA-fed candidate processes 448/448 selected
   blocks with a full fixed-point state/level oracle. Normal/-O reports agree.

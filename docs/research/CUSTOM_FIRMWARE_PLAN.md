@@ -30,6 +30,21 @@ an integrated runtime command nor a loadable vendor image. Fixed-pitch mapping
 remains lossy. Independent output stop, USB reset, further DMA faults and all
 hardware bootloader/recovery gates remain open. No flash was performed.
 
+## Foreground-stall safety continuation (2026-11-30)
+
+The [separate supervisor/reset stage](../firmware/FOREGROUND_LEASE_AND_USB_RESET.md)
+adds a compiled MRT channel-1 lease with supplied 40 ms policy. It stops a
+foreground stall under an available IRQ, preserves game priority and fresh
+restart, and explicitly cannot stop under masks or a permanently occupied
+decoder. A CPI7 ARM-loop case conserves all observed time and checks 615 IRQ
+returns. Nine behavior cases, four install guards and five original USB reset
+cases have identical complete normal/-O reports. The reset SDK clears its
+descriptors/table; the narrow fixture's application callback returns5, so full
+reset recovery is still open. Three 534-byte binaries match exactly. The
+[39-contract validation](../firmware/validation/20261130-lease-reset.json)
+contains two fresh stages and 37 audited reuses. No physical memory allocation,
+real motor stop, complete reset/bootloader or flashable image follows.
+
 ## Safety gates (nothing is flashed before gate G3)
 
 The owner has one Wolverine. The current work uses the updater images and
