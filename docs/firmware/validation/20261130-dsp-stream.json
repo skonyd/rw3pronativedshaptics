@@ -10561,5 +10561,17 @@
     "Selectors are fixture RAM; no integrated controller toggle command, real RAM/flash allocation, loadable image or bootloader/recovery proof",
     "Legacy single-slot reports remain loss-bearing; new module is explicit opt-in and cannot replace legacy contexts silently",
     "No device firmware, driver or service changed"
-  ]
+  ],
+  "desktop_ci_after_source_publication": {
+    "run_id": 46494926717,
+    "source_commit": "6f73fedb64cb0ceb6e1cfe90ad713697ab850723",
+    "conclusion": "success",
+    "app_contracts_passed": 585,
+    "app_contracts_failed": 0,
+    "wpf_build_passed": true,
+    "package_job_passed": true,
+    "release_job": "skipped",
+    "firmware_fresh_stages": 4,
+    "firmware_audited_reused_stages": 33
+  }
 }

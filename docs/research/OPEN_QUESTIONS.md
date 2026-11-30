@@ -360,7 +360,9 @@ Later app commits resolve the build blocker: main 5ff0450 / CI 45876635460
 passes 585 contracts, WPF and the package job. The release job is skipped.
 The old source-specific failure notes below remain history; these results
 do not establish whole-device firmware equivalence.
-Latest firmware-source CI is also green: daef69d / 46296028829, 585 contracts
+Latest firmware-source CI is also green: 6f73fed / 46494926717, 585 contracts
+and package job pass (E-20261130-184); release job skipped.
+Earlier firmware-source CI was also green: daef69d / 46296028829, 585 contracts
 and package job pass (E-20261129-172); release job skipped.
 Earlier firmware-source CI was also green: f1c2dab / 46294316346, 585 contracts
 and package job pass (E-20261129-162); release job skipped.

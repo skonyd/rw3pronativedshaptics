@@ -149,3 +149,6 @@ Next: an independent elapsed-time output stop under blocked foreground work,
 USB reset and endpoint restoration, further DMA/peripheral faults, runtime
 commands, and verified real memory placement. Missing bootloader acceptance,
 safe readback/recovery and physical timing prevent a flashable readiness claim.
+
+Windows CI for source `6f73fed` passes 585 desktop contracts, WPF and
+the package job: [run 46494926717](https://github.com/skonyd/rw3pronativedshaptics/actions/runs/46494926717). Release is skipped.
