@@ -5,6 +5,23 @@ to [EXPERIMENTS.md](EXPERIMENTS.md).
 
 ## Firmware audio-to-haptics
 
+- E-20261129-180 and E-20261130-180..183: legacy input loss is now measured
+  (15/48 processed); the separate DMA-fed candidate processes 448/448 selected
+  blocks with a full fixed-point state/level oracle. Normal/-O reports agree.
+  Queue-only long input failed; configured DMA processing plus the USB/DMA
+  decode window fixes these observed cases. A fault during encoding cannot
+  replay stale nonzero output; its guard-bypass negative is rejected. Sixteen
+  supplied DCON/EPSKIP cancellations recover new PCM, but missing completion
+  still hangs until the emulator instruction bound. See
+  [DMA stream scope](../firmware/DMA_DSP_STREAM.md) and the
+  [37-contract validation](../firmware/validation/20261130-dsp-stream.json):
+  four fresh, 33 audited reuse. Next implement/test an independent elapsed-time
+  output stop under foreground blockage; model bus reset and endpoint
+  restoration, unexpected DMA sources/errors and runtime control commands.
+  Retained disabled USB flags are not proof of endpoint dispatch/authentication.
+  No real memory allocation, bootloader acceptance or safe recovery is proven.
+  The algorithm remains fixed-pitch/lossy. This candidate is not used by the app.
+
 - E-20261114-22 verifies stock palm oscillator pitch in samples. For the
   Bluetooth DSX music reference, compare muted-speaker and haptics-off
   controls using the same synthetic source. Measure Wolverine output
@@ -239,8 +256,9 @@ to [EXPERIMENTS.md](EXPERIMENTS.md).
   supplied CPI7, not physical/all-path timing or full boot. Headset PCM equality
   does not prove every source block passed the single-slot DSP mailbox.
   See [foreground timing](../firmware/FOREGROUND_INSTRUCTION_TIME.md).
-  Next cover connected EPSKIP/bus reset, independent elapsed-time motor stop,
-  DSP mailbox ingestion/overload, unexecuted paths, derive
+  Later stream/EPSKIP stages narrow the input-loss and connected-cancel gap.
+  Next cover bus reset, independent elapsed-time motor stop, other DMA faults,
+  unexecuted paths, derive
   ADC readiness from time, cover more CPU work and validate independent
   elapsed-time output stop. Physical cycles/latency and simultaneous A/B priority,
   external triggers/bursts and ADC conversion IRQ/DMA remain unverified.

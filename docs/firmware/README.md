@@ -21,6 +21,14 @@ The [audio replay](AUDIO_HAPTICS_REPLAY.md) builds and runs an original Cortex-M
 DSP module with stock NXP routines in a controlled simulator. The resident
 bootloader, actual peripheral behavior and wireless protocol remain open.
 
+Latest continuation: [DMA-fed DSP ingestion](DMA_DSP_STREAM.md) measures the
+legacy mailbox loss (15/48 processed) and checks a separate candidate with all
+448 selected blocks, per-block DSP math, configured USB/DMA decode windows,
+stale-frame guard negatives and 16 connected EPSKIP conditions. Its
+[37-contract validation](validation/20261130-dsp-stream.json) is **four fresh
+normal/-O stages plus 33 audited report reuses**, not 37 reruns. This is
+simulator-only, fixed-pitch/lossy, not a flashable image or physical equivalence.
+
 ## Reproduce
 
 ```bash
@@ -47,6 +55,13 @@ $lab = 'TestResults/firmware-lab'
 & tools/firmware/build_audio_replay.ps1 -Stock "$lab/images/Dev2FW.bin" -Output "$lab/suite-build"
 python -B tools/firmware/run_simulator_suite.py "$lab/images" "$lab/suite-build/audio_haptics.bin" "$lab/wired.pcap" "$lab/dongle.pcap" --active-stereo-excerpt 3000
 ```
+
+The default suite now has 35 stages. To include the two optional stream
+candidate stages (37 total), build `build_audio_stream_replay.ps1`, then pass
+both `--stream-dsp <audio_haptics_stream.bin>` and `--stream-elf
+<audio_haptics_stream.elf>`. Keep the legacy binary as the positional DSP input;
+the two versions have different memory contracts. Exact commands and limits:
+[DMA stream reproduction](DMA_DSP_STREAM.md#reproduce-and-provenance).
 
 The default USB addresses are 1 for wired and 9 for HyperSpeed. Pass
 `--wired-usb-address` and `--dongle-usb-address` for other captures.

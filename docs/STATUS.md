@@ -1,6 +1,6 @@
 # Current status (single source of truth)
 
-Updated 2026-11-29. For the work history and next steps when switching AI tools, see [HANDOFF.md](HANDOFF.md). This page replaces reading the dated reports in order; they stay as history
+Updated 2026-11-30. For the work history and next steps when switching AI tools, see [HANDOFF.md](HANDOFF.md). This page replaces reading the dated reports in order; they stay as history
 (see [docs/README.md](README.md)). When something changes, update this page in the same commit.
 
 ## Desktop app additions (2026-11-22)
@@ -21,6 +21,22 @@ Updated 2026-11-29. For the work history and next steps when switching AI tools,
   - `XboxAudioGameBridge.OnOutput` now processes XUSB rumble reports (`00 08 00 L R`) in both normal and strict modes before logging unknown packets, and silently ignores XUSB LED indicator packets (`00 0D ...`).
 
 ## Firmware lab
+
+The [DMA-fed stream candidate](firmware/DMA_DSP_STREAM.md), completed
+2026-11-30, fixes a measured legacy ingestion loss: only 15 of 48 blocks reached
+the old single-slot DSP. The separate candidate processes all 448 source blocks
+in five short/sustained scenes, with byte-exact headset PCM and an independent
+integer oracle for every DSP state/level update. All 379 interrupt windows
+restore their own masks; 10,047 IRQ returns and 3392 PWM samples are checked.
+The candidate allows configured USB/I²S DMA during stock decoding and retains
+disabled USB status using a guarded emulator-only ISR replacement. Input faults
+invalidate prepared output; bypassing that generation guard fails acceptance.
+Sixteen supplied connected EPSKIP cases pass cancellation/rearm/fresh reception;
+missing acknowledgement remains an explicitly bounded failure. Bus reset and
+independent elapsed-time motor stop are still open. The new module is opt-in,
+7308 bytes, reproducible across three binary builds, and uses simulator-only
+addresses. The two fixed output pitches remain lossy; no physical fidelity,
+full-device equivalence or flashable readiness is claimed. No device was flashed.
 
 An original Cortex-M4 audio-to-haptics DSP module now runs in an offline replay
 alongside stock NXP routines from v2.04.00. The lab compares PCM, decoded
@@ -134,7 +150,13 @@ scenes check independent USB/DMA deadlines, original foreground Sensa decoding,
 440 PWM sample deadlines per scene, channel/trigger isolation and final drain.
 Fractional clock conservation rejects missing or double-charged time. This is
 supplied CPI7 timing in a steady-state fixture, not silicon or full-boot proof.
-The [latest combined validation](firmware/validation/20261129-foreground-time.json)
+The [latest combined validation](firmware/validation/20261130-dsp-stream.json)
+covers 37 contracts: four fresh stages run normally and with `-O`, plus 33
+audited unchanged report reuses. This is not 37 fresh executions. The new stream
+binary/ELF are tracked separately from the unchanged legacy DSP input. Local WPF
+Release build passes with no warnings; 585 desktop contracts pass. These are
+separate from offline firmware acceptance and do not establish a release.
+The [preceding combined validation](firmware/validation/20261129-foreground-time.json)
 covers 33 contracts: one fresh normal/optimized stage and 32 audited report
 reuses, not 33 fresh executions. The [preceding cancellation/timeline validation](firmware/validation/20261129-usb-timeline.json)
 retains its two-fresh/30-reused provenance. No whole-device/flashable claim follows.

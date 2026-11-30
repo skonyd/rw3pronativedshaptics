@@ -13,6 +13,23 @@ stream) into Sensa palm haptics, the way RW3's "Sesten titreşim" does on a PC.
 **Owner's decision (2026-11-11):** start the work with complete analysis, step by step. Every flash needs a separate,
 explicit go from the user.
 
+## Latest offline candidate (2026-11-30)
+
+Read [DMA-fed DSP input](../firmware/DMA_DSP_STREAM.md). The previous mailbox
+skipped 33/48 selected blocks; the separate versioned candidate processes all
+448 blocks in five bounded scenes. It uses a configured USB/DMA decode window,
+an emulator-only original-ISR acknowledgement replacement and a fault-generation
+guard. Every DSP state update is compared with independent integer math.
+Sixteen connected skip/rearm conditions and a missing-handshake negative are
+covered. Three 7308-byte candidate binaries agree exactly; ELF debug metadata
+is not reproducible. Four fresh normal/-O stages plus 33 audited report reuses
+form the [latest validation](../firmware/validation/20261130-dsp-stream.json).
+
+This still uses emulator-only memory and fixture RAM selectors. It is neither
+an integrated runtime command nor a loadable vendor image. Fixed-pitch mapping
+remains lossy. Independent output stop, USB reset, further DMA faults and all
+hardware bootloader/recovery gates remain open. No flash was performed.
+
 ## Safety gates (nothing is flashed before gate G3)
 
 The owner has one Wolverine. The current work uses the updater images and

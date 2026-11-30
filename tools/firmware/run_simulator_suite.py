@@ -49,18 +49,26 @@ def main():
     parser.add_argument("--active-stereo-excerpt", type=int, metavar="START",
                         help="Replay 128 active stereo slots at this index of both captures into the NXP PWM model")
     parser.add_argument("--output", type=Path, default=Path("TestResults/firmware-lab/suite"))
+    parser.add_argument("--stream-dsp", type=Path, help="Optional versioned DMA-fed DSP binary; legacy DSP remains separate")
+    parser.add_argument("--stream-elf", type=Path, help="Matching unstripped ELF for --stream-dsp")
     args = parser.parse_args()
     if not all(1 <= address <= 127 for address in (args.wired_usb_address, args.dongle_usb_address)):
         parser.error("USB addresses must be in 1–127")
     if args.active_stereo_excerpt is not None and args.active_stereo_excerpt < 0:
         parser.error("active stereo excerpt start must be nonnegative")
+    if bool(args.stream_dsp) != bool(args.stream_elf):
+        parser.error("--stream-dsp and --stream-elf must be supplied together")
 
     nxp, dongle, radio = (args.images / f"{stem}.bin" for stem in ("Dev2FW", "Dev1FW", "Flash2FW"))
     inputs = {"nxp_image": nxp, "dongle_image": dongle, "controller_radio_image": radio, "dsp": args.dsp,
               "wired_capture": args.wired_capture, "dongle_capture": args.dongle_capture}
+    if args.stream_dsp:
+        inputs.update(stream_dsp=args.stream_dsp, stream_elf=args.stream_elf)
     for path in inputs.values():
         if not path.is_file() or path.stat().st_size == 0:
             parser.error(f"Missing or empty replay input: {path}")
+    if args.stream_dsp and hashlib.sha256(args.dsp.read_bytes()).digest() == hashlib.sha256(args.stream_dsp.read_bytes()).digest():
+        parser.error("The positional legacy DSP and --stream-dsp must be separate module versions")
 
     output = args.output
     output.mkdir(parents=True, exist_ok=True)
@@ -106,9 +114,15 @@ def main():
         ("nxp-usb-recovery", "replay_nxp_usb_recovery.py", (nxp, args.dsp)),
         ("nxp-usb-i2s-time", "replay_nxp_usb_i2s_time.py", (nxp, args.dsp)),
         ("nxp-foreground-time", "replay_nxp_foreground_time.py", (nxp, args.dsp)),
+        ("nxp-dsp-ingestion", "replay_nxp_dsp_ingestion.py",
+         (nxp, args.dsp, Path(__file__).resolve().parents[2] / "docs/firmware/validation/20261129-foreground-time.json")),
+        ("nxp-usb-skip", "replay_nxp_usb_skip.py", (nxp, args.dsp)),
         ("nxp-wired-dsp", "simulate_audio_haptics.py", (nxp, args.dsp, "--verified-pcm-trace", wired_pcm, *excerpt)),
         ("nxp-dongle-dsp", "simulate_audio_haptics.py", (nxp, args.dsp, "--verified-pcm-trace", dongle_pcm, *excerpt)),
     )
+    if args.stream_dsp:
+        stages += (("nxp-dsp-stream", "replay_nxp_dsp_stream.py", (nxp, args.stream_dsp, args.stream_elf)),
+                   ("nxp-stream-faults", "replay_nxp_stream_faults.py", (nxp, args.stream_dsp, args.stream_elf)))
     summary = {"scope": "offline stock and candidate replay with modeled peripherals",
                "passed": False, "complete": False, "active_stereo_excerpt": args.active_stereo_excerpt,
                "input_sha256": {name: hashlib.sha256(path.read_bytes()).hexdigest() for name, path in inputs.items()},

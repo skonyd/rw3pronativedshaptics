@@ -1,6 +1,6 @@
 # Handoff: where the work stands (for any AI tool)
 
-Updated 2026-11-29. Start here when you pick the project up in a new tool (Claude, Codex, Gemini/Antigravity,
+Updated 2026-11-30. Start here when you pick the project up in a new tool (Claude, Codex, Gemini/Antigravity,
 Cursor…). This page says **what was done, where it lives, what phase we are in and what comes next**. Rules stay
 in [AGENTS.md](../AGENTS.md); behaviour facts in [STATUS.md](STATUS.md); every test and its result in
 [research/EXPERIMENTS.md](research/EXPERIMENTS.md). Update this page when the phase changes.
@@ -346,12 +346,35 @@ stock decode and PWM under independent deadlines with fractional conservation.
 Latest validation has 33 contracts: one fresh normal/-O stage and 32 audited
 reuses. These are supplied CPI7/steady-state results, not physical/full-boot
 timing or proof that the single-slot DSP mailbox ingests every PCM block.
-Next model connected EPSKIP/bus reset, independent elapsed-time stop, DSP
-mailbox coverage/overload, physical/time-derived peripheral behavior and
+Those remaining boundaries are narrowed by the later stream candidate below;
+physical/time-derived peripheral behavior and
 unexecuted paths. ADC readiness is still count-supplied;
 physical clocks, simultaneous sequence priority and real conversion timing
 remain open. Retain all GPIO events, including NACK reassertions. Images
 are unchanged and simulator-only; no flash.
+
+The [DMA-fed stream candidate](firmware/DMA_DSP_STREAM.md), completed
+2026-11-30, fixes a measured legacy ingestion loss: only 15 of 48 blocks reached
+the old single-slot DSP. The separate candidate processes all 448 source blocks
+in five short/sustained scenes, with byte-exact headset PCM and an independent
+integer oracle for every DSP state/level update. All 379 interrupt windows
+restore their own masks; 10,047 IRQ returns and 3392 PWM samples are checked.
+The candidate allows configured USB/I²S DMA during stock decoding and retains
+disabled USB status using a guarded emulator-only ISR replacement. Input faults
+invalidate prepared output; bypassing that generation guard fails acceptance.
+Sixteen supplied connected EPSKIP cases pass cancellation/rearm/fresh reception;
+missing acknowledgement remains an explicitly bounded failure. Bus reset and
+independent elapsed-time motor stop are still open. The new module is opt-in,
+7308 bytes, reproducible across three binary builds, and uses simulator-only
+addresses. The two fixed output pitches remain lossy; no physical fidelity,
+full-device equivalence or flashable readiness is claimed. No device was flashed.
+
+Latest [validation](firmware/validation/20261130-dsp-stream.json): 37 contracts,
+four fresh normal/-O stages and 33 audited report reuses. Earlier single-slot
+results remain available as loss-bearing baseline evidence. Use the optional
+`--stream-dsp`/`--stream-elf` pair; do not replace the positional legacy module.
+Next: independent output stop, bus reset, unconfigured DMA faults, real memory
+placement and runtime commands. Bootloader/recovery gates remain unverified.
 
 Desktop update 2026-11-27: main 5ff0450 / CI 45876635460 now passes
 585 contracts, WPF and package checks following later app commits.

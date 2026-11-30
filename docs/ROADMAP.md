@@ -1,8 +1,8 @@
 # Roadmap — 2026-11-08 (top section updated 2026-11-11)
 
-**Firmware lab, 2026-11-28:** [Cortex-M IRQ/FP replay](firmware/CORTEX_M_IRQ.md),
+**Firmware lab, 2026-11-30:** [Cortex-M IRQ/FP replay](firmware/CORTEX_M_IRQ.md),
 [DMA/DSP preemption](firmware/DMA_DSP_PREEMPTION.md) and the
-[33-stage validation, one fresh/32 audited reuse](firmware/validation/20261129-foreground-time.json)
+[37-stage validation, four fresh/33 audited reuse](firmware/validation/20261130-dsp-stream.json)
 extend the stock/candidate simulator with original DMA and nested motor
 handlers on an explicitly selected M4. The new
 [compiled Sensa publisher](firmware/COMPILED_SENSA_PUBLICATION.md) removes
@@ -58,8 +58,14 @@ deadlines during CPU waits, retaining mask-release losses and disabled-hook
 CPU overhead. The [continuous foreground clock](firmware/FOREGROUND_INSTRUCTION_TIME.md)
 now executes observed main-loop/ISR instructions alongside these deadlines,
 disabling old I2C time injections and checking fractional conservation, active
-Sensa stereo/isolation and drain against idle references. Next close connected
-EPSKIP/reset, DSP mailbox coverage/overload, unexecuted/physical timing and establish
+Sensa stereo/isolation and drain against idle references. The [DMA-fed candidate](firmware/DMA_DSP_STREAM.md) now addresses the measured
+15/48 legacy mailbox ingestion: all 448 selected blocks pass the DSP math
+oracle in the accepted scenes. A 32-entry bounded queue, fault generation guard,
+configured USB/DMA decode window and emulator-only USB acknowledgement patch
+prevent observed losses. Sixteen connected EPSKIP cases also pass; an absent
+handshake remains a bounded failure. These fixes do not preserve phase or
+arbitrary source pitches. Next close bus reset, independent output stop,
+unconfigured DMA faults, real placement, runtime commands, unexecuted/physical timing and establish
 gate/button meanings, complete game reports,
 actual IRQ0 setup, full loop/IRQ timing, an independent
 elapsed-time safety source, masked worst-case timing, runtime
