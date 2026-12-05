@@ -22,6 +22,13 @@ Updated 2026-11-30. For the work history and next steps when switching AI tools,
 
 ## Firmware lab
 
+The 2026-12-05 local Xbox USB class probe executes stock class initialization
+and control requests before and after a configured reset. EP1 OUT rearms in
+both the stock and local emulator-guard variants. EP3 stays inactive after
+SET_INTERFACE. Fresh audio after reset and GIP session establishment are the
+next boundaries. The four local prototype files are outside the published
+39-contract validation. See [E-20261205-01](research/EXPERIMENTS.md).
+
 The [foreground lease/reset continuation](firmware/FOREGROUND_LEASE_AND_USB_RESET.md)
 adds a separate compiled 534-byte supervisor. In the supplied 96 MHz fixture,
 its MRT channel-1 deadline stops audio publication while the main foreground

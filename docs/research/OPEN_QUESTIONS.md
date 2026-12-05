@@ -5,6 +5,17 @@ to [EXPERIMENTS.md](EXPERIMENTS.md).
 
 ## Firmware audio-to-haptics
 
+- E-20261205-01: the local, untracked Xbox `ClassLab` now runs the stock
+  class setup and repeats SET_ADDRESS, SET_CONFIGURATION and SET_INTERFACE
+  after a configured reset. EP1 OUT rearms in the stock and guard variants.
+  EP3 remains inactive after SET_INTERFACE. Next replay the recorded GIP
+  session/audio-start sequence and show fresh EP3 PCM reaches the stock ring
+  before and after reset, with stale PCM rejected and without writing ready
+  state from the harness. Then repeat with the DSP and lease combined. The
+  48-byte callback guard remains a simulator prototype with no separate
+  acceptance result from this probe. Physical USB and console authentication
+  remain open.
+
 - E-20261130-190..193: the separate compiled MRT channel-1 supervisor now
   stops foreground-stalled audio under a deliverable IRQ. Nine behavioral
   conditions, four installation guards and one CPI7 instruction-timed stall
