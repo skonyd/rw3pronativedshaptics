@@ -56,12 +56,19 @@ bundled.
 - **Keys → Arka tuşlar.** Follows Xbox Accessories and Razer Controller Setup for Xbox: the back of the pad, seen as held,
   with a callout per M1–M6 naming its job. Click a button or its callout, then pick the job from grouped tiles; it is
   written to the pad at once. With nothing picked, the side panel holds the ready layouts (a ✓ marks the one the profile
-  matches) and per-game profiles. Profile 1–4 and the profile's name are at the top.
+  matches) and per-game profiles. Profile 1–4 and the profile's name are at the top. A badge beside the title says
+  whether the pad really holds the profile: **Kolda** only when the pad answered every write with "accepted";
+  **Kola yazılmadı** when a write failed or got no answer; **Gönderildi, doğrulanamadı** where answers cannot be read
+  (PC mode, Windows' GIP stack). The preset's ✓ is green only when the pad holds it. Picking a profile writes the whole
+  profile, and every (re)connect writes all four (2026-12-05: remaps made while RW3 could not reach the pad stayed
+  only in RW3's settings, and the ✓ showed them as done).
 - **Keys → Kısayollar.** One list: every ready RW3 shortcut is a row with an on/off switch, whether added yet or not, and
   the user's own shortcuts follow. Click a row's keys to change them. Clashes with another enabled shortcut are refused.
   "＋ Yeni kısayol" opens a small editor. The pad's own Fn shortcuts are listed beside it, read-only.
 
-Checked on the pad (2026-11-29): Static, Spectrum and Wave. Not yet checked: remaps written from the tiles.
+Checked on the pad: Static, Spectrum and Wave (2026-11-29); remaps written with "Kola tekrar yaz" (2026-12-05, all six
+Disabled, the pad then sent no button). Keyboard keys or combos on M buttons: the pad cannot tell RW3 which M button
+was pressed (E-20261205-98), so at most one M button per profile could be turned into such a key.
 
 ## Started from a packaged app (Claude / Codex desktop) — 2026-11-09
 

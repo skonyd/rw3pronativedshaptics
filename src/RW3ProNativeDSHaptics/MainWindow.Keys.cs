@@ -22,7 +22,12 @@ namespace RW3ProNativeDSHaptics;
 public partial class MainWindow
 {
     private sealed record ShortcutActionOption(ShortcutAction Action, string Label);
-    private sealed record PresetRow(string Id, string Name, string Games, string Description, Visibility CheckVisibility);
+    private sealed record PresetRow(string Id, string Name, string Games, string Description, Visibility CheckVisibility,
+        System.Windows.Media.Brush CheckBrush, string CheckTip);
+
+    /// <summary>Whether the pad holds RW3's active profile, from the pad's own answers (E-20261205-98).</summary>
+    private enum PadSync { Unknown, Writing, Synced, SentUnverified, Failed }
+    private PadSync _padSync = PadSync.Unknown;
     private sealed record ShortcutRow(string Key, string Label, string Sub, Visibility SubVisibility, string Combo, bool On,
         double LabelOpacity, Visibility DeleteVisibility);
     private sealed record BuiltInRow(string Combo, string Description);
@@ -77,6 +82,45 @@ public partial class MainWindow
         }
         LoadActiveProfileIntoUi();
         InitializePresetsAndGameRules();
+        // every (re)connect: write RW3's four profiles to the pad and select the active one
+        WinUsbGipTransport.UserProfiles = () =>
+        {
+            var (profiles, active) = Dispatcher.Invoke(() => (
+                (_settings.ControllerProfiles ?? WolverineRemapAndProfiles.CreateDefaultProfiles())
+                    .Select(p => new ControllerProfile { Slot = p.Slot, Name = p.Name, M1 = p.M1, M2 = p.M2, M3 = p.M3, M4 = p.M4, M5 = p.M5, M6 = p.M6 }).ToList(),
+                _settings.ActiveProfileSlot));
+            Dispatcher.BeginInvoke(() => SetPadSync(PadSync.Writing, "Kol bağlandı, profiller yazılıyor…"));
+            var (ok, msg) = WolverineRemapAndProfiles.SyncAllProfiles(profiles, active);
+            bool verified = WolverineRemapAndProfiles.LastApplyVerified;
+            Dispatcher.BeginInvoke(() => SetPadSync(ok ? (verified ? PadSync.Synced : PadSync.SentUnverified) : PadSync.Failed, msg));
+            return (ok ? "ok, " : "failed, ") + msg;
+        };
+        SetPadSync(PadSync.Unknown, null);
+    }
+
+    private void SetPadSync(PadSync state, string? detail)
+    {
+        _padSync = state;
+        (string text, System.Windows.Media.Brush brush) = state switch
+        {
+            PadSync.Synced => ("Kolda", GoodBrush),
+            PadSync.Writing => ("Kola yazılıyor…", MutedBrush),
+            PadSync.SentUnverified => ("Gönderildi, doğrulanamadı", MutedBrush),
+            PadSync.Failed => ("Kola yazılmadı", WarnBrush),
+            _ => (WinUsbGipTransport.Shared.IsOpen ? "Kolda olduğu doğrulanmadı" : "Kol bağlı değil", MutedBrush)
+        };
+        PadSyncText.Text = text;
+        PadSyncDot.Fill = brush;
+        PadSyncBadge.ToolTip = detail ?? "Kol her atamayı onaylayınca yeşil olur.";
+        RefreshPresetRows();
+    }
+
+    /// <summary>Result of a write to the pad: state from the pad's answers, text for the status line.</summary>
+    private void ReportPadWrite(bool ok, string text)
+    {
+        bool verified = WolverineRemapAndProfiles.LastApplyVerified;
+        SetPadSync(ok ? (verified ? PadSync.Synced : PadSync.SentUnverified) : PadSync.Failed, ok ? null : text);
+        SetRemapStatus(ok ? text : "⚠ " + text, ok);
     }
 
     private RadioButton ProfileRadio(int slot) => slot switch { 2 => ProfileBtn2, 3 => ProfileBtn3, 4 => ProfileBtn4, _ => ProfileBtn1 };
@@ -206,10 +250,11 @@ public partial class MainWindow
 
         int slot = prof.Slot;
         SetRemapStatus($"{id} → {TargetFriendly(target)} yazılıyor…", null);
+        SetPadSync(PadSync.Writing, null);
         Task.Run(() =>
         {
             var (ok, msg) = WolverineRemapAndProfiles.ApplyButtonRemap(slot, id, target);
-            Dispatcher.BeginInvoke(() => SetRemapStatus(ok ? $"✓ {id} artık {TargetFriendly(target)} (profil {slot})." : "⚠ " + msg, ok));
+            Dispatcher.BeginInvoke(() => ReportPadWrite(ok, ok ? $"✓ {id} artık {TargetFriendly(target)} (profil {slot})." : msg));
         });
     }
 
@@ -226,12 +271,8 @@ public partial class MainWindow
         try { _store.Save(_settings); } catch { }
         LoadActiveProfileIntoUi();
 
-        int s = _settings.ActiveProfileSlot;
-        Task.Run(() =>
-        {
-            var (ok, msg) = WolverineRemapAndProfiles.ApplyProfileSwitch(s);
-            Dispatcher.BeginInvoke(() => SetRemapStatus(ok ? $"✓ Kol profil {s}'e geçti." : "⚠ " + msg, ok));
-        });
+        // the whole profile, not only the switch: the pad must hold what this profile shows
+        ProfileApplyAll_Click(sender, e);
     }
 
     private void ProfileName_LostFocus(object sender, RoutedEventArgs e)
@@ -249,10 +290,11 @@ public partial class MainWindow
     {
         var prof = ActiveProfile;
         SetRemapStatus("Kola yazılıyor…", null);
+        SetPadSync(PadSync.Writing, null);
         Task.Run(() =>
         {
             var (ok, msg) = WolverineRemapAndProfiles.ApplyFullProfile(prof);
-            Dispatcher.BeginInvoke(() => SetRemapStatus(ok ? $"✓ Profil {prof.Slot} kola yazıldı." : "⚠ " + msg, ok));
+            Dispatcher.BeginInvoke(() => ReportPadWrite(ok, ok ? $"✓ Profil {prof.Slot} kola yazıldı." : msg));
         });
     }
 
@@ -261,8 +303,11 @@ public partial class MainWindow
     private void RefreshPresetRows()
     {
         var prof = ActiveProfile;
+        bool onPad = _padSync == PadSync.Synced;
         RemapPresetList.ItemsSource = RemapPresets.All.Select(p => new PresetRow(p.Id, p.Name, FirstSentence(p.Description), p.Description,
-            WolverineRemapAndProfiles.AllMButtons.All(b => p.Get(b) == prof.Get(b)) ? Visibility.Visible : Visibility.Collapsed)).ToList();
+            WolverineRemapAndProfiles.AllMButtons.All(b => p.Get(b) == prof.Get(b)) ? Visibility.Visible : Visibility.Collapsed,
+            onPad ? GoodBrush : WarnBrush,
+            onPad ? "Bu düzen kolda (kol onayladı)." : "RW3'te seçili, ama kolda olduğu doğrulanmadı: \"Kola tekrar yaz\"a bas.")).ToList();
     }
 
     private static string FirstSentence(string s)
@@ -348,6 +393,8 @@ public partial class MainWindow
                     LoadActiveProfileIntoUi();
                 }
                 GameRuleStatus.Text = ok ? $"✓ {rule.Game} öne geldi, kol profil {slot}'e geçti." : $"⚠ {rule.Game}: profil değiştirilemedi ({msg}).";
+                if (!ok) SetPadSync(PadSync.Failed, msg);
+                else if (_padSync != PadSync.Failed) SetPadSync(WolverineRemapAndProfiles.LastApplyVerified ? PadSync.Synced : PadSync.SentUnverified, null);
                 GameRuleStatus.Foreground = ok ? MutedBrush : WarnBrush;
             });
         });

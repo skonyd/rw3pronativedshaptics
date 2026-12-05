@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Runtime.InteropServices;
 using System.Threading;
 using Microsoft.Win32.SafeHandles;
@@ -235,9 +236,11 @@ public sealed class WinUsbGipTransport : IDisposable
                     if (m.Command is not (GipCodec.CmdInput or GipCodec.CmdGuide)) continue;
                 }
                 // connection messages only (announce, status, power…): input and Razer replies are counted, not logged
-                if (logged < 8 && m.Command is not (GipCodec.CmdInput or 0x10))
+                bool traceOther = _traceState == 1 && _traceLines < 400 && m.Command is not (0x03 or GipCodec.CmdInput or 0x10);
+                if ((logged < 8 || traceOther) && m.Command is not (GipCodec.CmdInput or 0x10))
                 {
                     logged++;
+                    if (traceOther) _traceLines++;
                     Log($"Direct mode: GIP in cmd 0x{m.Command:X2} opt 0x{m.Options:X2} seq {m.Sequence} len {m.Payload.Length}: {Convert.ToHexString(m.Payload.AsSpan(0, Math.Min(24, m.Payload.Length)))}");
                 }
                 if (sink == null && ProxyPending && m.Command is not (GipCodec.CmdInput or GipCodec.CmdGuide))
@@ -253,6 +256,12 @@ public sealed class WinUsbGipTransport : IDisposable
                     if (m.WantsAck) Send(GipCodec.Ack(m));
                 }
                 // Razer replies: status 0x02 = accepted; anything else is counted and the first one logged
+                if (m.Command == 0x10 && m.Payload.Length >= 8)
+                {
+                    // [status, transaction, 0, 0, 0, size, class, command, …]: keyed by all three, since Sensa frames
+                    // (class 0x16, every 33 ms) use the same transaction bytes
+                    lock (_replyGate) _replies[ReplyKey(m.Payload[1], m.Payload[6], m.Payload[7])] = m.Payload[0];
+                }
                 if (m.Command == 0x10 && m.Payload.Length >= 8 && m.Payload[0] != 0x02 && m.Payload[0] != 0x00 && Interlocked.Increment(ref _razerErrors) == 1)
                     Log($"Direct mode: Razer reply status 0x{m.Payload[0]:X2} class 0x{m.Payload[6]:X2} cmd 0x{m.Payload[7]:X2}");
                 switch (m.Command)
@@ -287,6 +296,7 @@ public sealed class WinUsbGipTransport : IDisposable
                         }
                         break;
                     case GipCodec.CmdInput:
+                        TraceInputTail(m.Payload);
                         if (GipCodec.TryParseInput(m.Payload, _guide, out var pad))
                         {
                             lock (_write) { _pad = pad; _padTick = Environment.TickCount64; _inputStamp = System.Diagnostics.Stopwatch.GetTimestamp(); }
@@ -298,6 +308,23 @@ public sealed class WinUsbGipTransport : IDisposable
             }
         }
         _stop = true;
+    }
+
+    /// <summary>Diagnostic, only while <c>input-trace.flag</c> exists in RW3's AppData folder: logs every input report
+    /// in full, to find whether M1–M6 report anywhere (E-20261205-98). At most 400 lines a run.</summary>
+    public static string InputTraceFlag => System.IO.Path.Combine(System.IO.Path.GetDirectoryName(IdentifyFile)!, "input-trace.flag");
+    private int _traceState;   // 0 unknown, 1 on, 2 off
+    private int _traceLines;
+
+    private void TraceInputTail(ReadOnlySpan<byte> payload)
+    {
+        if (_traceState == 0) _traceState = System.IO.File.Exists(InputTraceFlag) ? 1 : 2;
+        if (_traceState != 1 || _traceLines >= 400) return;
+        // every report (the pad reports on change only): buttons, triggers, sticks, then the bytes after the 14 standard ones
+        _traceLines++;
+        Log($"Direct mode: input trace len {payload.Length} buttons {Convert.ToHexString(payload[..Math.Min(2, payload.Length)])} " +
+            $"triggers/sticks {Convert.ToHexString(payload[Math.Min(2, payload.Length)..Math.Min(14, payload.Length)])} " +
+            $"rest {(payload.Length > 14 ? Convert.ToHexString(payload[14..]) : "-")}");
     }
 
     /// <summary>The latest input; false once the pipe is closed (unplugged, read errors).</summary>
@@ -318,6 +345,36 @@ public sealed class WinUsbGipTransport : IDisposable
 
     /// <summary>Razer's 60-byte 0x0F packet (Sensa frame, RGB, battery…), the same bytes WGI's SendMessage carried.</summary>
     public bool SendRazer(ReadOnlySpan<byte> packet60) => IsOpen && Send(GipCodec.Razer(NextSeq(), packet60, RazerOptions));
+
+    private readonly object _replyGate = new();
+    private readonly Dictionary<int, byte> _replies = new();
+    private static int ReplyKey(byte tx, byte cls, byte cmd) => tx << 16 | cls << 8 | cmd;
+
+    /// <summary>Sends a Razer command and waits for the pad's 0x10 answer to its transaction (byte 1). Returns the
+    /// status (0x02 accepted, 0x03 failed, 0x05 not supported), or null when nothing was sent or no answer came. 0x01
+    /// (busy) keeps waiting. Until 2026-12-05 every command was fire-and-forget, so a remap that never reached the pad
+    /// still showed as done (E-20261205-98).</summary>
+    public byte? SendRazerAndWait(ReadOnlySpan<byte> packet60, int timeoutMs = 400)
+    {
+        if (packet60.Length < 8) return null;
+        int key = ReplyKey(packet60[1], packet60[6], packet60[7]);
+        lock (_replyGate) _replies.Remove(key);
+        if (!SendRazer(packet60)) return null;
+        long end = Environment.TickCount64 + timeoutMs;
+        while (Environment.TickCount64 < end)
+        {
+            lock (_replyGate)
+            {
+                if (_replies.TryGetValue(key, out byte status) && status != 0x01)
+                {
+                    _replies.Remove(key);
+                    return status;
+                }
+            }
+            Thread.Sleep(5);
+        }
+        return null;
+    }
 
     private bool Send(byte[] message)
     {
@@ -442,6 +499,9 @@ public sealed class WinUsbGipTransport : IDisposable
     public static byte ConnectedBrightness = 0x26;   // ~15 %
     /// <summary>Applies the user's RGB setting (set by the window); true when sent. Null: dim white.</summary>
     public static Func<bool>? UserLighting;
+    /// <summary>Writes RW3's four M1-M6 profiles to the pad and selects RW3's active one (set by the window); returns a
+    /// short result for the log.</summary>
+    public static Func<string>? UserProfiles;
     private byte _razerTx = 0x40;
     private long _lightAt;
 
@@ -459,18 +519,29 @@ public sealed class WinUsbGipTransport : IDisposable
             if (!IsOpen) return;
             // the user's own lighting (RGB tab) when set, instead of the dim white: until 2026-11-29 every reconnect
             // painted over it with white
+            bool applied = false;
             if (IsLoginBridge == false && UserLighting is { } user)
             {
-                bool applied = false;
                 try { applied = user(); } catch { }
                 Log("Direct mode: connected light (the user's RGB setting) " + (applied ? "sent" : "not sent"));
-                if (applied) return;
             }
-            SendRazer(GipCodec.RazerBrightness(_razerTx++, ConnectedBrightness));
-            Thread.Sleep(150);   // the firmware handles one lighting command per pass (WolverineLightingAndBattery)
-            bool ok = SendRazer(GipCodec.RazerStatic(_razerTx++, 0xFF, 0xFF, 0xFF));
-            Log("Direct mode: connected light (dim white) " + (ok ? "sent" : "not sent"));
-            if (ok) SaveLightToProfilesOnce();
+            if (!applied)
+            {
+                SendRazer(GipCodec.RazerBrightness(_razerTx++, ConnectedBrightness));
+                Thread.Sleep(150);   // the firmware handles one lighting command per pass (WolverineLightingAndBattery)
+                bool ok = SendRazer(GipCodec.RazerStatic(_razerTx++, 0xFF, 0xFF, 0xFF));
+                Log("Direct mode: connected light (dim white) " + (ok ? "sent" : "not sent"));
+                if (ok) SaveLightToProfilesOnce();
+            }
+            // RW3's M1-M6 profiles too, so the pad always has what RW3 shows (2026-12-05: remaps made while RW3 could
+            // not reach the pad were only in RW3's settings, and the pad kept an old layout for days)
+            if (IsLoginBridge == false && UserProfiles is { } profiles && IsOpen)
+            {
+                Thread.Sleep(150);
+                string result;
+                try { result = profiles(); } catch (Exception ex) { result = "error: " + ex.Message; }
+                Log("Direct mode: profiles synced to the pad: " + result);
+            }
         });
     }
 

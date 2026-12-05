@@ -166,6 +166,26 @@ public static class WolverineLightingAndBattery
         return (false, "Wolverine V3 Pro bulunamadı (kablo veya alıcıyla bağlı olmalı).");
     }
 
+    /// <summary>Like <see cref="SendCommand"/>, but in direct mode waits for the pad's answer: Ok only when it accepted
+    /// (status 0x02). Verified is false where answers cannot be read (PC mode HID, Windows' GIP stack): there Ok only
+    /// means sent.</summary>
+    public static (bool Ok, bool Verified, string Message) SendCommandChecked(byte commandClass, byte commandId, ReadOnlySpan<byte> args)
+    {
+        if (WinUsbGipTransport.Shared.IsOpen && WolverineModeControl.Detect() == WolverineControllerMode.Xbox)
+        {
+            byte tx = unchecked(++_tx);
+            byte? status = WinUsbGipTransport.Shared.SendRazerAndWait(BuildGipPacket(tx, commandClass, commandId, args));
+            return status switch
+            {
+                0x02 => (true, true, "kol onayladı"),
+                null => (false, true, "kol yanıt vermedi"),
+                _ => (false, true, $"kol reddetti (durum 0x{status:X2})")
+            };
+        }
+        var (ok, msg) = SendCommand(commandClass, commandId, args);
+        return (ok, false, msg);
+    }
+
     /// <summary>Applies both brightness and lighting effect to the controller (RAM + optional profile slot).</summary>
     public static (bool Ok, string Message) ApplyLighting(
         ChromaEffect effect,

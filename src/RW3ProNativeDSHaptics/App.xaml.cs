@@ -69,10 +69,16 @@ public partial class App : System.Windows.Application
         GipVirtualPadProbe.RunIfRequested();   // one-shot research probe, only when its flag file exists
         // The GIP proxy needs the pad's WinUSB pipe, which only an elevated RW3 opens; with the 'Kolun kendisi' output RW3
         // does not elevate by itself (2026-11-23 20:45: the proxy never started). Hand over to the elevated task.
-        if (!Environment.IsPrivilegedProcess && File.Exists(GipProxy.FlagFile) && !e.Args.Contains(StartVirtualDualSenseArg, StringComparer.OrdinalIgnoreCase)
+        // Direct mode (the pad on WinUSB) likewise: only the elevated RW3 opens the pad, so a non-elevated one cannot light
+        // it, remap it, read its buttons or feed a game from it, in any output. Until 2026-12-05 only the Xbox-bridge
+        // start handed over; with a USB DualSense in Native mode RW3 stayed non-elevated for days (E-20261205-98).
+        bool proxy = File.Exists(GipProxy.FlagFile),
+            direct = !proxy && !e.Args.Contains("--self-test", StringComparer.OrdinalIgnoreCase) && WinUsbGipTransport.DevicePresent();
+        if (!Environment.IsPrivilegedProcess && (proxy || direct) && !e.Args.Contains(StartVirtualDualSenseArg, StringComparer.OrdinalIgnoreCase)
             && ElevatedLaunchTask.TryRun())
         {
-            DiagnosticsService.Info("GIP proxy: flag set, restarting RW3 elevated through the task.");
+            DiagnosticsService.Info(proxy ? "GIP proxy: flag set, restarting RW3 elevated through the task."
+                : "Direct mode: the pad is on WinUSB, restarting RW3 elevated through the task.");
             Shutdown();
             return;
         }

@@ -220,13 +220,27 @@ public static class WolverineRemapAndProfiles
         return [profile, (byte)button, 0x00, 0x10, 0x01, (byte)target, 0x00, 0x00, 0x00, 0x00];
     }
 
+    /// <summary>True when the last apply below was confirmed by the pad (direct mode answers every command); false
+    /// when it could only be sent (PC mode, Windows' GIP stack) or failed.</summary>
+    public static bool LastApplyVerified { get; private set; }
+
+    private static (bool Ok, string Message) Checked(byte cls, byte cmd, byte[] args, ref bool verified)
+    {
+        var (ok, ver, msg) = WolverineLightingAndBattery.SendCommandChecked(cls, cmd, args);
+        verified &= ver;
+        return (ok, msg);
+    }
+
     /// <summary>Switches the active onboard profile (1–4) on the controller.</summary>
     public static (bool Ok, string Message) ApplyProfileSwitch(int profileSlot)
     {
         byte slot = (byte)Math.Clamp(profileSlot, 1, 4);
         lock (ApplyGate)
         {
-            return WolverineLightingAndBattery.SendCommand(ProfileClass, CmdSetActiveProfile, BuildSetProfileArgs(slot));
+            bool verified = true;
+            var r = Checked(ProfileClass, CmdSetActiveProfile, BuildSetProfileArgs(slot), ref verified);
+            LastApplyVerified = r.Ok && verified;
+            return r;
         }
     }
 
@@ -236,10 +250,13 @@ public static class WolverineRemapAndProfiles
         byte slot = (byte)Math.Clamp(profileSlot, 1, 4);
         lock (ApplyGate)
         {
-            var (okRam, msgRam) = WolverineLightingAndBattery.SendCommand(RemapClass, CmdSetRemap, BuildSetRemapArgs(0, button, target));
+            bool verified = true;
+            LastApplyVerified = false;
+            var (okRam, msgRam) = Checked(RemapClass, CmdSetRemap, BuildSetRemapArgs(0, button, target), ref verified);
             if (!okRam) return (false, msgRam);
             System.Threading.Thread.Sleep(45);
-            var (okSlot, msgSlot) = WolverineLightingAndBattery.SendCommand(RemapClass, CmdSetRemap, BuildSetRemapArgs(slot, button, target));
+            var (okSlot, msgSlot) = Checked(RemapClass, CmdSetRemap, BuildSetRemapArgs(slot, button, target), ref verified);
+            LastApplyVerified = okSlot && verified;
             return (okSlot, okSlot ? $"{MButtonLabel(button)} → {TargetShortLabel(target)} (Profil {slot}, {msgSlot})" : msgSlot);
         }
     }
@@ -250,21 +267,65 @@ public static class WolverineRemapAndProfiles
         byte slot = (byte)Math.Clamp(profile.Slot, 1, 4);
         lock (ApplyGate)
         {
-            var (okSw, msgSw) = WolverineLightingAndBattery.SendCommand(ProfileClass, CmdSetActiveProfile, BuildSetProfileArgs(slot));
+            bool verified = true;
+            LastApplyVerified = false;
+            var (okSw, msgSw) = Checked(ProfileClass, CmdSetActiveProfile, BuildSetProfileArgs(slot), ref verified);
             if (!okSw) return (false, msgSw);
             System.Threading.Thread.Sleep(55);
-
-            foreach (var btn in AllMButtons)
-            {
-                var target = profile.Get(btn);
-                var (okR, msgR) = WolverineLightingAndBattery.SendCommand(RemapClass, CmdSetRemap, BuildSetRemapArgs(0, btn, target));
-                if (!okR) return (false, msgR);
-                System.Threading.Thread.Sleep(40);
-                var (okS, msgS) = WolverineLightingAndBattery.SendCommand(RemapClass, CmdSetRemap, BuildSetRemapArgs(slot, btn, target));
-                if (!okS) return (false, msgS);
-                System.Threading.Thread.Sleep(40);
-            }
+            var (ok, msg) = WriteButtons(profile, slot, alsoActive: true, ref verified);
+            if (!ok) return (false, msg);
+            LastApplyVerified = verified;
             return (true, $"{profile.Name} (M1–M6) kola yazıldı ({msgSw}).");
         }
+    }
+
+    /// <summary>Writes all four profiles to their onboard slots, then selects <paramref name="activeSlot"/> and loads its
+    /// buttons into the active set. Run when the pad connects, so it always holds what RW3 shows.</summary>
+    public static (bool Ok, string Message) SyncAllProfiles(IReadOnlyList<ControllerProfile> profiles, int activeSlot)
+    {
+        byte active = (byte)Math.Clamp(activeSlot, 1, 4);
+        lock (ApplyGate)
+        {
+            bool verified = true;
+            LastApplyVerified = false;
+            foreach (var p in profiles)
+            {
+                byte slot = (byte)Math.Clamp(p.Slot, 1, 4);
+                var (ok, msg) = WriteButtons(p, slot, alsoActive: false, ref verified);
+                if (!ok) return (false, $"profil {slot}: {msg}");
+            }
+            var (okSw, msgSw) = Checked(ProfileClass, CmdSetActiveProfile, BuildSetProfileArgs(active), ref verified);
+            if (!okSw) return (false, "profil seçimi: " + msgSw);
+            System.Threading.Thread.Sleep(55);
+            if (profiles.FirstOrDefault(p => p.Slot == active) is { } current)
+            {
+                foreach (var btn in AllMButtons)
+                {
+                    var (okR, msgR) = Checked(RemapClass, CmdSetRemap, BuildSetRemapArgs(0, btn, current.Get(btn)), ref verified);
+                    if (!okR) return (false, msgR);
+                    System.Threading.Thread.Sleep(40);
+                }
+            }
+            LastApplyVerified = verified;
+            return (true, verified ? "dört profil kolda, kol onayladı" : "dört profil gönderildi (yanıt okunamıyor)");
+        }
+    }
+
+    private static (bool Ok, string Message) WriteButtons(ControllerProfile profile, byte slot, bool alsoActive, ref bool verified)
+    {
+        foreach (var btn in AllMButtons)
+        {
+            var target = profile.Get(btn);
+            if (alsoActive)
+            {
+                var (okR, msgR) = Checked(RemapClass, CmdSetRemap, BuildSetRemapArgs(0, btn, target), ref verified);
+                if (!okR) return (false, msgR);
+                System.Threading.Thread.Sleep(40);
+            }
+            var (okS, msgS) = Checked(RemapClass, CmdSetRemap, BuildSetRemapArgs(slot, btn, target), ref verified);
+            if (!okS) return (false, msgS);
+            System.Threading.Thread.Sleep(40);
+        }
+        return (true, "");
     }
 }

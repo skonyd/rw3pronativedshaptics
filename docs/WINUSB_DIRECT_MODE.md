@@ -114,7 +114,18 @@ streams Sensa frames, so RW3 also plays it in the palms (left 55 Hz, right 120 H
   DualSense sends the full input report (idle touch points, counter, timestamp); HIDMaestro's profile alone sent a short
   layout that read as a finger at (0,0) in every report (E-20261123-69).
 * Only the elevated RW3 opens the pad (the first, non-elevated start hands over without touching it), so the pad is
-  reset at most once per run.
+  reset at most once per run. Since 2026-12-05 the hand-over happens at start whenever the pad is on WinUSB, in every
+  output and mode, through the UAC-free task (`App.OnStartup`; not for `--self-test`). Before, only the Xbox-bridge start
+  handed over, and with a USB DualSense in Native mode RW3 ran non-elevated for days: lighting, remaps and shortcuts did
+  nothing (E-20261205-98).
+* Every Razer command RW3 sends over the pipe is answered by the pad (GIP 0x10: status, transaction, class, command).
+  `SendRazerAndWait` waits for that answer, matched on all three because Sensa frames reuse the transaction byte.
+  Remaps and profile switches count as done only when the pad answered 0x02.
+* On every (re)connect RW3 writes its four M1-M6 profiles to the pad's slots and selects its active one, after the
+  lighting (`UserProfiles`). The pad then holds what the Keys page shows.
+* The pad does not report which M button was pressed. Mapped to a gamepad button, an M button's input report is the
+  real button's report, byte for byte. Disabled, it still sends a report on press and on release, but that report is
+  all zero, the same as idle. Bytes 14-31 of the 32-byte input report stay zero (E-20261205-98).
 * HidHide is not used while every connected Wolverine is on WinUSB: Windows cannot see the pad, nothing to hide.
 
 ## Sign-in screen (login bridge)
