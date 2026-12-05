@@ -1,6 +1,6 @@
 # Current status (single source of truth)
 
-Updated 2026-11-30. For the work history and next steps when switching AI tools, see [HANDOFF.md](HANDOFF.md). This page replaces reading the dated reports in order; they stay as history
+Updated 2026-12-05. For the work history and next steps when switching AI tools, see [HANDOFF.md](HANDOFF.md). This page replaces reading the dated reports in order; they stay as history
 (see [docs/README.md](README.md)). When something changes, update this page in the same commit.
 
 ## Desktop app additions (2026-11-22)
@@ -22,12 +22,24 @@ Updated 2026-11-30. For the work history and next steps when switching AI tools,
 
 ## Firmware lab
 
-The 2026-12-05 local Xbox USB class probe executes stock class initialization
-and control requests before and after a configured reset. EP1 OUT rearms in
-both the stock and local emulator-guard variants. EP3 stays inactive after
-SET_INTERFACE. Fresh audio after reset and GIP session establishment are the
-next boundaries. The four local prototype files are outside the published
-39-contract validation. See [E-20261205-01](research/EXPERIMENTS.md).
+The 2026-12-05 [replay suite](firmware/README.md#run-the-offline-replay-suite)
+adds two USB reset stages. The actual Xbox class returns both captured
+descriptors byte-for-byte and dispatches both recorded EP1 commands before
+and after a configured reset. Stock and guard variants leave EP3 inactive.
+The optional strict recovery gate records this as blocked and returns failure.
+A separate configured-audio fixture combines USB reset, the DMA-fed DSP and
+the compiled lease. All three cases preserve 44 headset PCM blocks. One
+packet admitted during the reset race is discarded and three later packets
+are rejected. With the foreground stalled after reset, the supervised
+publication stops and the unsupervised control retains active publication.
+The PC class path now replays the full 327-byte configuration transfer
+before and after reset with two explicit ROM data fixtures. Its report
+identifies nine bytes of endpoint-related differences against the capture.
+The three new stage reports match normal and optimized Python. Console
+authentication, reopening EP3 from enumeration, reproducing the PC
+endpoint layout, the resident bootloader and hardware acceptance remain open.
+The 42-stage review includes 40 fresh stage passes and two audited,
+unchanged ADC reports after the initial 600-second attempts expired.
 
 The [foreground lease/reset continuation](firmware/FOREGROUND_LEASE_AND_USB_RESET.md)
 adds a separate compiled 534-byte supervisor. In the supplied 96 MHz fixture,

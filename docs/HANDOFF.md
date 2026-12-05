@@ -1,6 +1,6 @@
 # Handoff: where the work stands (for any AI tool)
 
-Updated 2026-11-30. Start here when you pick the project up in a new tool (Claude, Codex, Gemini/Antigravity,
+Updated 2026-12-05. Start here when you pick the project up in a new tool (Claude, Codex, Gemini/Antigravity,
 Cursor…). This page says **what was done, where it lives, what phase we are in and what comes next**. Rules stay
 in [AGENTS.md](../AGENTS.md); behaviour facts in [STATUS.md](STATUS.md); every test and its result in
 [research/EXPERIMENTS.md](research/EXPERIMENTS.md). Update this page when the phase changes.
@@ -456,6 +456,17 @@ Next steps, in order:
 
 ### Firmware track: status and limits
 
+- The suite now includes captured Xbox USB class enumeration/reset and a
+  configured-USB reset with the DMA-fed DSP and lease running together.
+  The two stages cover different parts of the lifecycle. The captured
+  setup reaches EP1 but leaves EP3 inactive. The configured fixture
+  verifies the active PCM prefix and stop behavior, including a
+  foreground-stall negative control. The optional PC stage compares a
+  complete multi-packet configuration descriptor and reports remaining
+  endpoint-configuration differences. The
+  [suite commands](firmware/README.md#run-the-offline-replay-suite) include
+  `--require-wired-recovery` for a strict EP3 gate. See
+  [open firmware questions](research/OPEN_QUESTIONS.md#firmware-audio-to-haptics).
 - The **analysis** (maps, catalog, emulation of the stock firmware's command handlers) is done and pushed.
 - An original Cortex-M4 TX tap and DSP worker run alongside the stock USB,
   DMA, timer, Sensa and PWM routines in the offline

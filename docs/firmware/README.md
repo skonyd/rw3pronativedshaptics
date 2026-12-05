@@ -69,8 +69,53 @@ both `--stream-dsp <audio_haptics_stream.bin>` and `--stream-elf
 <audio_haptics_stream.elf>`. Keep the legacy binary as the positional DSP input;
 the two versions have different memory contracts. Exact commands and limits:
 [DMA stream reproduction](DMA_DSP_STREAM.md#reproduce-and-provenance).
-Add `--lease-dsp <audio_haptics_lease.bin>` with both stream inputs for the
-39th stage: [lease reproduction](FOREGROUND_LEASE_AND_USB_RESET.md#reproduce-and-accepted-scope).
+Add `--lease-dsp <audio_haptics_lease.bin>` with both stream inputs to run
+the independent supervisor and its combined USB reset/DMA/DSP test (40 stages).
+Add `--usb-class-guard <usb_callback_guard.bin>` for captured wired Xbox
+descriptors, command handling and reconfiguration through the stock and
+guarded application callbacks (41 stages with all modules).
+Add `--pc-usb-capture <PC capture>` and the matching `--pc-usb-address`
+to run the PC descriptor/reset comparison as stage 42.
+
+To build the simulator modules and run all stages from the repository root:
+
+```powershell
+$lab = 'TestResults/firmware-lab'
+$zig = "$lab/zig/ziglang/zig.exe"
+$build = "$lab/full-replay-build"
+$env:PYTHONPATH = "$lab/deps" # Use the lab's local Python packages on this machine.
+& tools/firmware/build_audio_replay.ps1 -Stock "$lab/images/Dev2FW.bin" -Zig $zig -Output "$build/legacy"
+& tools/firmware/build_audio_stream_replay.ps1 -Zig $zig -Output "$build/stream"
+& tools/firmware/build_audio_lease_replay.ps1 -Zig $zig -Output "$build/lease"
+& tools/firmware/build_usb_callback_guard.ps1 -Zig $zig -Output "$build/guard"
+$modules = @('--stream-dsp', "$build/stream/audio_haptics_stream.bin",
+             '--stream-elf', "$build/stream/audio_haptics_stream.elf",
+             '--lease-dsp', "$build/lease/audio_haptics_lease.bin",
+             '--usb-class-guard', "$build/guard/usb_callback_guard.bin",
+             '--pc-usb-capture', 'TestResults/usb-capture-modeswitch/modeswitch.pcap',
+             '--pc-usb-address', '17')
+python -B tools/firmware/run_simulator_suite.py "$lab/images" "$build/legacy/audio_haptics.bin" `
+    "$lab/wired.pcap" "$lab/dongle.pcap" @modules --active-stereo-excerpt 3000 --output "$lab/full-replay"
+```
+
+Repeat `--only-stage NAME` to select individual regressions. For example,
+select `nxp-usb-lease-reset` and `nxp-usb-class` to run the two reset
+integrations. Each subprocess has a wall-clock limit of 1,800 seconds by
+default, configurable with `--stage-timeout`. A timeout produces a failed
+stage and a log while the suite continues.
+
+The PC stage reproduces 18-, 9- and 327-byte control reads before and
+after reset under two supplied ROM data bytes. It reports differences
+in EP0 packet size, endpoint numbers and their XUSB descriptor aliases.
+The ROM values are simulator inputs and the resident bootloader is absent.
+
+`summary.json` records unverified coverage separately from passed stage
+assertions. Add `--require-wired-recovery` to require fresh EP3 audio both
+before and after a configured reset. That gate currently fails with the
+stored wired trace. It also enables the stock class stage without a guard.
+The resident bootloader, failed-application recovery, physical peripherals,
+console authentication and a device-installed custom image remain outside
+offline acceptance.
 
 The default USB addresses are 1 for wired and 9 for HyperSpeed. Pass
 `--wired-usb-address` and `--dongle-usb-address` for other captures.

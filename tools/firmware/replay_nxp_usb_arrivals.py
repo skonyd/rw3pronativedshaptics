@@ -22,9 +22,9 @@ CAPACITY = 6144
 
 
 class UsbLab(CalibrationLab):
-    def __init__(self, image, dsp, *, priority=0x60, **options):
+    def __init__(self, image, dsp, *, priority=0x60, usb_factory=UsbAudioOut, **options):
         super().__init__(image, dsp, **options)
-        self.usb = UsbAudioOut(self, priority=priority)
+        self.usb = usb_factory(self, priority=priority)
         self.rx_callbacks = []
         self.cpu.hook_add(UC_HOOK_CODE, self.observe_receive, begin=USB_RX, end=USB_RX)
 

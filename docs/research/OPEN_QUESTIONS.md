@@ -5,16 +5,28 @@ to [EXPERIMENTS.md](EXPERIMENTS.md).
 
 ## Firmware audio-to-haptics
 
-- E-20261205-01: the local, untracked Xbox `ClassLab` now runs the stock
-  class setup and repeats SET_ADDRESS, SET_CONFIGURATION and SET_INTERFACE
-  after a configured reset. EP1 OUT rearms in the stock and guard variants.
-  EP3 remains inactive after SET_INTERFACE. Next replay the recorded GIP
-  session/audio-start sequence and show fresh EP3 PCM reaches the stock ring
-  before and after reset, with stale PCM rejected and without writing ready
-  state from the harness. Then repeat with the DSP and lease combined. The
-  48-byte callback guard remains a simulator prototype with no separate
-  acceptance result from this probe. Physical USB and console authentication
-  remain open.
+- E-20261205-02: the new Xbox class stage matches device/configuration
+  descriptor responses and dispatches captured 0x05/0x09 messages after
+  both resets. The exercised stock 0x09 path tests an unset audio-class
+  flag. The capture and class-startup slice do not establish EP3 readiness.
+  Next obtain a complete cold-start-to-audio trace and follow the original
+  setup steps that establish readiness. Then verify new PCM across reset
+  without writing application-ready flags from the harness. The strict
+  suite gate reports `blocked_at_ep3` on the present input.
+- E-20261205-03: under the configured-audio fixture, the coupled USB/DMA/DSP
+  reset preserves the same 44-block prefix in running and stalled foreground
+  cases. The lease stops the stalled publication when its IRQ remains
+  deliverable. This narrows the active reset gap. Repeat the same assertions
+  from a fully established class session when the wiring between enumeration
+  and audio readiness is modeled.
+- E-20261205-04/05: the isolated PC class call initially reached a null
+  driver slot. The reserved fifth class has a null descriptor, so the
+  stock scan reads the type byte from ROM address 4. Supplying two
+  nonmatching ROM values lets original PC class setup and the 327-byte
+  control transfer complete twice. Nine bytes still differ from the
+  trace (EP0 maximum packet size, endpoint numbers and XUSB aliases).
+  Next trace the board-time endpoint-selection and EP0 size logic, then
+  compare against the capture without supplying the final layout.
 
 - E-20261130-190..193: the separate compiled MRT channel-1 supervisor now
   stops foreground-stalled audio under a deliverable IRQ. Nine behavioral

@@ -1,5 +1,13 @@
 # Roadmap — 2026-11-08 (top section updated 2026-11-11)
 
+**Firmware lab, 2026-12-05.** The [offline suite](firmware/README.md#run-the-offline-replay-suite)
+includes actual Xbox endpoint enumeration/reset and a separate combined
+USB reset/DSP/lease test. The next integration gate is captured USB
+session establishment through fresh EP3 PCM after a configured reset.
+The PC stage now covers multi-packet descriptor reads and reset under
+supplied ROM data. Captured PC endpoint layout and hardware recovery
+remain open.
+
 **Firmware lab, 2026-11-30:** [Cortex-M IRQ/FP replay](firmware/CORTEX_M_IRQ.md),
 [DMA/DSP preemption](firmware/DMA_DSP_PREEMPTION.md) and the
 [39-stage validation, two fresh/37 audited reuse](firmware/validation/20261130-lease-reset.json)
