@@ -123,6 +123,15 @@ Findings go to [EXPERIMENTS.md](EXPERIMENTS.md) as usual. This page keeps the pl
 
 ### Remaining work before an image candidate
 
+The 2026-12-05 [compact prototype](../firmware/README.md#build-the-compact-dev2-stream-prototype)
+links the existing stream, boot hook and frame encoder into 2664 text
+bytes at the simulator base. Stock reset with an emulator-only handoff and
+the active PCM replay pass. This removes 4644 bytes of replay layout
+overhead. The separate 534-byte stop supervisor still calls the fixed ABI.
+The compact module cannot fit any single uniform fill run in the stock
+application. Prove a device allocation and relink the supervisor before
+producing a proposed device image.
+
 The replay builds original Cortex-M4 code and changes three sites in emulator
 memory: the TX branch, the foreground call and the scatter-to-main pointer.
 Its test addresses have no verified allocation on the controller.

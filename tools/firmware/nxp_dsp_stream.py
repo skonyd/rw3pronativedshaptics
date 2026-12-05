@@ -18,7 +18,7 @@ FIELDS = ('head', 'tail', 'attempts', 'accepted', 'processed', 'overflow', 'flus
 def metadata(cpu): return dict(zip(FIELDS, struct.unpack('<24I', cpu.mem_read(META, 96))))
 
 
-def symbols(elf, binary):
+def symbols(elf, binary, *, fixed_abi=True):
     verify(len(elf) >= 52, 'Truncated stream ELF')
     h = struct.unpack_from('<16sHHIIIIIHHHHHH', elf)
     verify(h[0][:7] == b'\x7fELF\1\1\1' and h[1:4] == (2, 40, 1) and
@@ -46,11 +46,14 @@ def symbols(elf, binary):
             verify(label not in found and DSP <= (address & ~1) < DSP + len(binary) and
                    (address & ~1) + size <= DSP + len(binary), 'Function outside replay module')
             found[label] = address & ~1
-    verify(matched == 1 and all(found.get(name) == DSP + offset for name, offset in (
+    fixed_offsets = (
         ('audio_haptics_step', 0), ('audio_haptics_tap', 0x800), ('audio_haptics_replay_worker', 0x900),
         ('audio_haptics_foreground', 0xA00), ('audio_haptics_boot', 0xB00),
         ('audio_haptics_publish_foreground', 0xC00), ('audio_haptics_encode_frame', 0x1000),
-        ('audio_haptics_game_notice', 0x1800))) and
+        ('audio_haptics_game_notice', 0x1800))
+    verify(matched == 1 and found.get('audio_haptics_step') == DSP and
+           all(name in found for name, _ in fixed_offsets) and
+           (not fixed_abi or all(found[name] == DSP + offset for name, offset in fixed_offsets)) and
         all(name in found for name in ('audio_haptics_stream_enqueue', 'audio_haptics_stream_enqueue_only',
                                       'audio_haptics_stream_flush', 'audio_haptics_stream_worker', 'audio_haptics_stream_snapshot')),
         'Missing or relocated stream ABI symbols')

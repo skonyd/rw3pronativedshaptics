@@ -28,7 +28,7 @@ def expected_frame(levels):
                        for i in (0, 2)] + [([], []), ([], [])])
 
 
-def encoder_contracts(image, dsp):
+def encoder_contracts(image, dsp, *, encoder_address=FRAME_ENCODER):
     replay = Replay(image, dsp)
     cpu, output, strengths = replay.cpu, 0x20025000, 0x20025100
     cases = list(itertools.product((0, 63), repeat=4))
@@ -46,7 +46,7 @@ def encoder_contracts(image, dsp):
     for index, levels in enumerate(cases):
         cpu.mem_write(output - 4, b"\xA5" * 72)
         cpu.mem_write(strengths, bytes(levels))
-        replay.call(FRAME_ENCODER, RETURN, output, strengths)
+        replay.call(encoder_address, RETURN, output, strengths)
         size = cpu.reg_read(UC_ARM_REG_R0)
         reference = expected_frame(levels)
         frame = bytes(cpu.mem_read(output, 64))
@@ -71,7 +71,7 @@ def encoder_contracts(image, dsp):
         levels = bytearray((63, 63, 63, 63)); levels[channel] = invalid
         cpu.mem_write(strengths, bytes(levels))
         cpu.mem_write(output, b"\xA5" * 64)
-        replay.call(FRAME_ENCODER, RETURN, output, strengths)
+        replay.call(encoder_address, RETURN, output, strengths)
         verify(cpu.reg_read(UC_ARM_REG_R0) == 0 and cpu.mem_read(output, 64) == bytes(64), "Invalid strength silently truncated")
     return {"byte_oracle_cases": len(cases), "stock_decoder_cases": decoded, "invalid_strength_cases": 12,
             "case_output_sha256": digest.hexdigest(), "output_guards_and_zero_tail": True}

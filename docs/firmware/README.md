@@ -50,6 +50,35 @@ python -I tools/firmware/dev2_vectors.py Dev2FW.bin
 `fwmap_arm.py` writes `functions.csv` (address, size, callers, callees, peripherals, strings), `coverage.json`
 (every byte classified) and `summary.txt`.
 
+## Build the compact Dev2 stream prototype
+
+The compact link removes the fixed replay ABI gaps from the same DSP,
+queue and Sensa encoder code. It still uses simulator-only flash and RAM.
+The independent lease uses the fixed layout and stays a separate module.
+The compact artifact is an input to the replay below.
+
+```powershell
+$lab = 'TestResults/firmware-lab'
+$zig = "$lab/zig/ziglang/zig.exe"
+$env:PYTHONPATH = "$lab/deps"
+& tools/firmware/build_audio_stream_replay.ps1 -Zig $zig -Output "$lab/compact-review-fixed"
+& tools/firmware/build_audio_stream_replay.ps1 -Zig $zig -Output "$lab/compact-review-candidate" -Compact
+& tools/firmware/build_audio_lease_replay.ps1 -Zig $zig -Output "$lab/compact-review-lease"
+python -B tools/firmware/replay_compact_dev2_stream.py "$lab/images/Dev2FW.bin" `
+    "$lab/compact-review-fixed/audio_haptics_stream.bin" "$lab/compact-review-fixed/audio_haptics_stream.elf" `
+    "$lab/compact-review-candidate/audio_haptics_stream_compact.bin" `
+    "$lab/compact-review-candidate/audio_haptics_stream_compact.elf" `
+    "$lab/compact-review-lease/audio_haptics_lease.bin"
+```
+
+The replay follows the stock reset vector through scatter load and the
+compact boot hook. It compares dirty boot, default-off behavior, PCM
+through the tap, snapshots and encoded Sensa frames with the fixed build
+and independent oracles. Only emulator memory carries the boot redirect.
+The footprint report compares raw fill runs and the stock scatter ranges
+against the prototype. A fill run alone provides no allocation evidence.
+The 2,664-byte compact text exceeds the largest observed run of 734 bytes.
+
 ## Validate the final Dev2 application image
 
 Give the validator the exact application file intended for installation.

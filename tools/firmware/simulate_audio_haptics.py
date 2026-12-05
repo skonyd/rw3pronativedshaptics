@@ -783,12 +783,13 @@ def install_simulated_tx_tap(replay):
     redirect_simulated_branch(replay.cpu, TX_TAIL, TAP, "eff71ebf")
 
 
-def check_application_reset(image, dsp):
+def check_application_reset(image, dsp, *, candidate_boot=CANDIDATE_BOOT, regions=None):
     """Start at the application vector with dirty RAM, including candidate state."""
     ram, bss_end = 0x20000000, 0x20013D28
     stack, entry = struct.unpack_from("<II", image)
     verify((stack, entry) == (0x20027FF8, 0x8415), "Unexpected application reset vector")
-    regions = ((STATE, 32), (LEVELS, 4), (TAP_BUFFER, 204), (PUBLICATION, 128))
+    if regions is None:
+        regions = ((STATE, 32), (LEVELS, 4), (TAP_BUFFER, 204), (PUBLICATION, 128))
     stock_initialized = None
     for candidate in (False, True):
         replay = Replay(image, dsp)
@@ -800,7 +801,7 @@ def check_application_reset(image, dsp):
         if candidate:
             verify(bytes(cpu.mem_read(BOOT_HANDOFF, 4)) == struct.pack("<I", STOCK_MAIN | 1),
                    "Unexpected original scatter-to-main pointer")
-            cpu.mem_write(BOOT_HANDOFF, struct.pack("<I", CANDIDATE_BOOT | 1))
+            cpu.mem_write(BOOT_HANDOFF, struct.pack("<I", candidate_boot | 1))
         cpu.mem_protect(0x8000, 0x30000, UC_PROT_READ | UC_PROT_EXEC)
         for dirty in (b"\xA5", b"\x5A"):
             cpu.mem_write(ram, dirty * 0x28000)

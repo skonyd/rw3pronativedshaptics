@@ -22,6 +22,14 @@ Updated 2026-12-05. For the work history and next steps when switching AI tools,
 
 ## Firmware lab
 
+The [compact custom stream prototype](firmware/README.md#build-the-compact-dev2-stream-prototype)
+reduces linked text from 7308 to 2664 bytes. The compact hook returns
+from stock application reset to stock main, clears its private RAM
+and keeps audio off by default in replay. Sixty-four PCM blocks and
+8464 encoder oracle cases agree with the fixed build. The stock image's
+largest uniform fill run is 734 bytes. Board placement remains unverified
+and the compact build leaves the lease separate.
+
 The [final Dev2 image validator](firmware/README.md#validate-the-final-dev2-application-image)
 checks raw application bytes or Intel HEX, planned flash ranges, reset
 vectors, modeled board startup and separate PC/Xbox USB fixtures. The

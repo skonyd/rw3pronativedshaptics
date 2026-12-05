@@ -5,6 +5,13 @@ to [EXPERIMENTS.md](EXPERIMENTS.md).
 
 ## Firmware audio-to-haptics
 
+- E-20261205-09: the compact DSP text is 2664 bytes. The largest stock
+  fill run is 734 bytes, so contiguous stock-fill placement is unavailable.
+  The private simulator regions are outside the stock scatter ranges.
+  Runtime stack, DMA use and board RAM ownership still require proof.
+  The supervisor remains fixed-address code. Next establish verified
+  placement and link the supervisor and dormant runtime controls against it.
+
 - E-20261205-07/08: the final-image validator accepts the captured Dev2
   v2.04.00 application format and detects layout, startup and USB faults.
   Run it on the actual linked candidate with a reviewed change manifest
