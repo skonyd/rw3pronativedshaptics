@@ -123,6 +123,12 @@ Findings go to [EXPERIMENTS.md](EXPERIMENTS.md) as usual. This page keeps the pl
 
 ### Remaining work before an image candidate
 
+For Xbox wireless, the final-image validator now compares Dev2 with the
+unchanged Telink radio and dongle images. The
+[wireless acceptance procedure](../firmware/README.md#real-xbox-acceptance)
+records stock and candidate behavior on the console after recovery has
+been established.
+
 The 2026-12-05 [compact prototype](../firmware/README.md#build-the-compact-dev2-stream-prototype)
 links the existing stream, boot hook and frame encoder into 2664 text
 bytes at the simulator base. Stock reset with an emulator-only handoff and

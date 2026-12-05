@@ -127,14 +127,7 @@ def replay_i2s(cpu, nxp_cpu, frames):
     return {"clock_roles": clock_roles(cpu, nxp_cpu), "receive": replay_receive(cpu, receive_descriptor, frames)}
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("controller_radio_fw", type=Path)
-    parser.add_argument("controller_nxp_fw", type=Path)
-    args = parser.parse_args()
-    nxp = args.controller_nxp_fw.read_bytes()
-    require(hashlib.sha256(nxp).hexdigest() == STOCK_SHA256, "Unexpected NXP stock image")
-    radio = args.controller_radio_fw.read_bytes()
+def i2s_checks(radio, nxp):
     nxp_cpu = initialize_stock_dma(nxp, None).cpu
     baseline = [(12000 + index, -19000 + index) for index in range(RX_BLOCK_WORDS)]
     fixtures = {"baseline": baseline, "high_half_changed": [(left, -right) for left, right in baseline],
@@ -146,8 +139,18 @@ def main():
             "Stock mono output did not isolate the low half-word")
     require(receive["high_half_changed"] == receive["baseline"],
             "Changing only the high half-word affected the stock mono output")
-    print(json.dumps({"stock_startup_clock_roles": reports["baseline"]["clock_roles"],
-                      "telink_receive_fifo_fixtures": receive}, indent=2))
+    return {"stock_startup_clock_roles": reports["baseline"]["clock_roles"],
+            "telink_receive_fifo_fixtures": receive}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("controller_radio_fw", type=Path)
+    parser.add_argument("controller_nxp_fw", type=Path)
+    args = parser.parse_args()
+    nxp = args.controller_nxp_fw.read_bytes()
+    require(hashlib.sha256(nxp).hexdigest() == STOCK_SHA256, "Unexpected NXP stock image")
+    print(json.dumps(i2s_checks(args.controller_radio_fw.read_bytes(), nxp), indent=2))
 
 
 if __name__ == "__main__":

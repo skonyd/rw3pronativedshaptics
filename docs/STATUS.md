@@ -22,6 +22,12 @@ Updated 2026-12-05. For the work history and next steps when switching AI tools,
 
 ## Firmware lab
 
+The [wireless Xbox validation option](firmware/README.md#verify-wireless-xbox-compatibility)
+pins both stock radio images and checks the dongle capture, RF retry
+fixture and candidate Dev2 SPI, I²S and trigger-report boundaries.
+Physical console acceptance has its own stock/candidate procedure and
+remains unverified.
+
 The [compact custom stream prototype](firmware/README.md#build-the-compact-dev2-stream-prototype)
 reduces linked text from 7308 to 2664 bytes. The compact hook returns
 from stock application reset to stock main, clears its private RAM

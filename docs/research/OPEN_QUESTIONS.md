@@ -5,6 +5,15 @@ to [EXPERIMENTS.md](EXPERIMENTS.md).
 
 ## Firmware audio-to-haptics
 
+- E-20261205-10: the final-image validator has an optional wireless Xbox
+  comparison against stock Dev2, with both stock radio images pinned.
+  The dongle endpoint comparison uses a Windows capture and the RF
+  fixture supplies established link state. Next use the same
+  [wireless acceptance checks](../firmware/README.md#real-xbox-acceptance)
+  on stock and an approved candidate on a real console. Cold start,
+  reconnection, input, headset audio and game rumble remain unverified
+  for an installed candidate.
+
 - E-20261205-09: the compact DSP text is 2664 bytes. The largest stock
   fill run is 734 bytes, so contiguous stock-fill placement is unavailable.
   The private simulator regions are outside the stock scatter ranges.

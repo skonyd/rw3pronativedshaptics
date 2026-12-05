@@ -128,6 +128,42 @@ failed application can be restored requires independent recovery evidence
 from the controller. See the
 [recovery plan](../research/CUSTOM_FIRMWARE_PLAN.md#recovery-evidence).
 
+## Verify wireless Xbox compatibility
+
+Add `--wireless-images "$lab/images" --dongle-capture "$lab/dongle.pcap"`
+to the final Dev2 image validator above. The lab capture uses dongle
+address 9. Use `--dongle-address` if the address differs. This checks
+stock hashes for both `Dev1FW.bin` and `Flash2FW.bin`, compares the
+dongle's relocated USB endpoints with a Windows capture and runs the
+stock RF retry/reply fixture. It compares the actual candidate Dev2
+image with stock for SPI control, I²S clock/receive boundaries and
+analog trigger reports. A modeled mismatch fails the command. The
+analog check exercises the NXP report builder and USB fixture. Radio
+delivery of those reports is a separate physical check.
+
+### Real Xbox acceptance
+
+After approved installation and proven rollback, run these checks first
+with stock firmware and then with the candidate on the same Xbox and
+adapter. Keep the controller's USB cable disconnected during each run.
+Repeat candidate checks with audio-to-haptics enabled when available.
+Record console model and OS version, game and settings, firmware hashes,
+test results, and any disconnects or audible interruptions.
+
+| Check | Observe and compare with stock |
+| --- | --- |
+| Cold start | Turn the controller and console fully off. With the adapter attached, start both and confirm that the controller can navigate the Xbox dashboard and enter a game. |
+| Controller reconnect | Power-cycle the controller mid-session and verify input resumes with the same pairing. |
+| Adapter reconnect | Unplug and reconnect the adapter and verify the controller is accepted again without using its cable. |
+| Buttons and analog input | Check buttons, sticks, both triggers across their travel, and neutral on release. |
+| Headset audio | Compare headset playback in both ears and microphone input, including after reconnect. |
+| Game rumble | Check stock game-driven feedback during gameplay and confirm it stops on pause or disconnect as it does on stock. |
+
+The offline JSON leaves these physical checks as `not_run`. Actual RF
+timing, console acceptance and any licensing handshake require real
+console evidence. Use the [firmware recovery plan](../research/CUSTOM_FIRMWARE_PLAN.md#recovery-evidence)
+before a physical candidate installation.
+
 ## Run the offline replay suite
 
 Install Unicorn 2.1.4 in the Python environment and have Zig 0.15.2

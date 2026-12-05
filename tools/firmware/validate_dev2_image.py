@@ -113,7 +113,12 @@ def main():
     parser.add_argument('--pc-address', default=17, type=int, choices=range(1, 128), metavar='1..127')
     parser.add_argument('--require-wired-recovery', action='store_true',
                         help='Also require fresh audio through Xbox USB before and after reset')
+    parser.add_argument('--wireless-images', type=Path, help='Directory containing pinned Dev1FW.bin and Flash2FW.bin')
+    parser.add_argument('--dongle-capture', type=Path, help='Windows USBPcap trace for the stock wireless dongle')
+    parser.add_argument('--dongle-address', default=9, type=int, choices=range(1, 128), metavar='1..127')
     args = parser.parse_args()
+    if (args.wireless_images is None) != (args.dongle_capture is None):
+        parser.error('--wireless-images and --dongle-capture must be supplied together')
     report = {'offline_checks_passed': False, 'hardware_installation_verified': False,
               'resident_bootloader_executed': False, 'independent_rollback_verified': False,
               'coverage': {'startup': 'application reset through second modeled I2C reply',
@@ -144,6 +149,12 @@ def main():
         from unicorn import UcError
         try:
             replay_image(stock, image, args.wired_capture, args.wired_address, args.pc_capture, args.pc_address, report)
+            if args.wireless_images:
+                from replay_dev2_wireless import wireless_checks
+
+                phase = 'wireless_replay'
+                report['wireless_xbox'] = wireless_checks(stock, image, args.wireless_images,
+                                                          args.dongle_capture, args.dongle_address)
         except UcError as error:
             raise RuntimeError(f'CPU replay failed: {error}') from error
         if args.require_wired_recovery and not report['xbox_ep3_pcm_before_and_after_reset']:
