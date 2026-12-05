@@ -4,8 +4,9 @@ No configured/healthy application state is supplied by the host. This models
 logical tokens and supplied skip latency, not PHY/console authentication.
 """
 import struct
-from unicorn import UC_HOOK_MEM_READ, UC_HOOK_MEM_WRITE, UC_MEM_WRITE
+from unicorn import UC_HOOK_MEM_READ, UC_HOOK_MEM_WRITE, UC_MEM_WRITE, UC_PROT_EXEC, UC_PROT_READ
 from unicorn.arm_const import UC_ARM_REG_R0, UC_ARM_REG_R4, UC_ARM_REG_R5
+from audit_dev2_hex import STOCK_START
 from nxp_usb_bus_reset import BusResetUsb, CHANGES, CONTROL
 from nxp_usb_audio_out import USB, USB_RAM, USB_IRQ, ACTIVE, word
 from nxp_foreground_clock import ForegroundInstructionClock
@@ -119,6 +120,10 @@ class ClassRegisters(BusResetUsb):
 class ClassLab(CalibrationLab):
     def __init__(self, image, dsp, *, skip_cycles=21, guard=None, pc_vector_byte=None):
         super().__init__(image, dsp, candidate=False)
+        if dsp is None:
+            verify(guard is None and self.cpu.mem_read(STOCK_START, len(image)) == image,
+                   'Image-only replay must retain the supplied application bytes')
+            self.cpu.mem_protect(STOCK_START, (len(image) + 4095) & ~4095, UC_PROT_READ | UC_PROT_EXEC)
         self.usb = ClassRegisters(self, skip_cycles=skip_cycles)
         # Stock USB SRAM clear and actual config/class initialization. No fake
         # endpoint objects, callback registrations or application-ready writes.

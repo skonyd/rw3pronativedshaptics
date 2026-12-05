@@ -22,6 +22,14 @@ Updated 2026-12-05. For the work history and next steps when switching AI tools,
 
 ## Firmware lab
 
+The [final Dev2 image validator](firmware/README.md#validate-the-final-dev2-application-image)
+checks raw application bytes or Intel HEX, planned flash ranges, reset
+vectors, modeled board startup and separate PC/Xbox USB fixtures. The
+verified stock application passes the modeled checks. The wired audio
+recovery requirement still fails at EP3. The read-only Windows inventory
+found a normal receiver and no bootloader instance. Independent entry
+and stock restore after an application failure remain open.
+
 The 2026-12-05 [replay suite](firmware/README.md#run-the-offline-replay-suite)
 adds two USB reset stages. The actual Xbox class returns both captured
 descriptors byte-for-byte and dispatches both recorded EP1 commands before

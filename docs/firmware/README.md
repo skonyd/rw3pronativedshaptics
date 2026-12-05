@@ -50,6 +50,55 @@ python -I tools/firmware/dev2_vectors.py Dev2FW.bin
 `fwmap_arm.py` writes `functions.csv` (address, size, callers, callees, peripherals, strings), `coverage.json`
 (every byte classified) and `summary.txt`.
 
+## Validate the final Dev2 application image
+
+Give the validator the exact application file intended for installation.
+It accepts a contiguous Intel HEX `.hex` or `.txt` with the recorded
+application start address and record checksums, or a `194560`-byte
+application `.bin` starting at `0x8000`. The end address is `0x37800`
+exclusive. The stock reference must match Dev2 v2.04.00.
+
+```powershell
+$lab = 'TestResults/firmware-lab'
+$env:PYTHONPATH = "$lab/deps"
+python -B tools/firmware/validate_dev2_image.py "$lab/images/Dev2FW.txt" `
+    --stock "$lab/images/Dev2FW.bin" --wired-capture "$lab/wired.pcap" `
+    --pc-capture TestResults/usb-capture-modeswitch/modeswitch.pcap --pc-address 17
+```
+
+For a custom application, replace the stock input with the final candidate
+file and pass `--manifest <changes.json>`. The manifest contains the
+`stock_sha256`, `application_sha256` and an array named `regions`. Each
+region has integer `start` and `end_exclusive` addresses and a text
+`purpose`. Review the permitted ranges against the intended linked layout.
+Both the input-file hash and the decoded application hash appear in the
+JSON report, including on a missing-manifest failure. Every changed byte
+must fall inside a declared range.
+
+The validator starts at the supplied reset vector and follows original ARM
+execution through two modeled I²C startup transactions. Separate USB
+fixtures then compare wired Xbox control traffic with the recorded traffic
+and reject PC descriptor differences beyond the stock fixture's known
+endpoint differences. These runs use the supplied application bytes
+without mounting the experimental DSP module. Use
+`--require-wired-recovery` if fresh Xbox EP3 audio on both sides of a USB
+reset is a required acceptance condition. The current capture stops
+at that boundary.
+
+The report separates offline acceptance from device installation,
+resident bootloader execution and independent rollback. The read-only
+recovery inventory checks present Windows device IDs and the local
+updater's Authenticode signature.
+
+```powershell
+& tools/firmware/inspect_dev2_recovery.ps1 -StockUpdater "$lab/updater.exe"
+```
+
+Device enumeration records which interface Windows sees. Proving that a
+failed application can be restored requires independent recovery evidence
+from the controller. See the
+[recovery plan](../research/CUSTOM_FIRMWARE_PLAN.md#recovery-evidence).
+
 ## Run the offline replay suite
 
 Install Unicorn 2.1.4 in the Python environment and have Zig 0.15.2

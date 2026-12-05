@@ -5,6 +5,16 @@ to [EXPERIMENTS.md](EXPERIMENTS.md).
 
 ## Firmware audio-to-haptics
 
+- E-20261205-07/08: the final-image validator accepts the captured Dev2
+  v2.04.00 application format and detects layout, startup and USB faults.
+  Run it on the actual linked candidate with a reviewed change manifest
+  when that file exists. No candidate tied to a physical recovery test
+  has been supplied. The local Razer updater signature and stock
+  application are verified. The observed device is the receiver and
+  there is no observed `1532:110E` instance. Independent entry and stock
+  restore after application failure remain blocked pending board-specific
+  evidence. See the [recovery plan](CUSTOM_FIRMWARE_PLAN.md#recovery-evidence).
+
 - E-20261205-02: the new Xbox class stage matches device/configuration
   descriptor responses and dispatches captured 0x05/0x09 messages after
   both resets. The exercised stock 0x09 path tests an unset audio-class

@@ -9,7 +9,8 @@ STOCK_ENTRY = 0x8401
 STOCK_SHA256 = "d19550cf434da3e3ae3c7e8e46f23e5c5f61274a0a462bf81b768c3953a1aee8"
 
 
-def audit(lines):
+def read_application_hex(lines):
+    """Decode the contiguous Dev2 application layout and validate each record."""
     base = 0
     entry = None
     ended = False
@@ -46,10 +47,15 @@ def audit(lines):
         counts[kind] += 1
     if not ended:
         raise ValueError("Missing end-of-file record")
+    return bytes(data), counts
+
+
+def audit(lines):
+    data, counts = read_application_hex(lines)
     digest = hashlib.sha256(data).hexdigest()
     if digest != STOCK_SHA256:
         raise ValueError("Decoded bytes differ from stock Dev2FW 2.04.00")
-    return {"start": hex(STOCK_START), "end_exclusive": hex(STOCK_END), "entry": hex(entry),
+    return {"start": hex(STOCK_START), "end_exclusive": hex(STOCK_END), "entry": hex(STOCK_ENTRY),
             "data_bytes": len(data), "records": counts, "sha256": digest}
 
 

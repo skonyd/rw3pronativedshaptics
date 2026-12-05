@@ -58,6 +58,24 @@ and persistent settings before considering recovery tests. NXP documents
 The read-only procedure stops if the tool requests unlock or erase. A verified
 restore on separate hardware is still open.
 
+### Recovery evidence
+
+The 2026-12-05 read-only check found a normal `1532:0A3F` instance
+identified as the 2.4 GHz receiver and no present `1532:110E` bootloader.
+Windows validates the locally retained updater's Razer signature. The
+application extracted from its retained resources matches the pinned
+v2.04.00 bytes. The [Razer support page](https://mysupport.razer.com/app/answers/detail/a_id/14587)
+offers the normal updater. A procedure for entering recovery when the
+controller application fails to start has yet to be established.
+
+Keep the local updater and stock image for the lab. Verify the target
+board revision and a documented or read-only confirmed entry method that
+works independently of the application. A stock restore demonstration must
+show that independent entry, original firmware programming and verification,
+and working USB enumeration after power cycling. A normal update on a
+running controller would exercise a different entry route. Any physical
+programming still follows the explicit approvals below.
+
 | Gate | Condition to pass | Decided by |
 | --- | --- | --- |
 | G0 rollback known | How the bootloader is entered (software and by hand), what happens when the app image is broken, which flash regions an update writes and which it never touches (bootloaders) | analysis, then user |

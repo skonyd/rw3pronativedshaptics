@@ -79,18 +79,18 @@ def encoder_contracts(image, dsp):
 
 class Lab:
     def __init__(self, image, dsp, *, notice=True):
-        self.replay, self.registers, self.irq, self.dma = prepare(image, dsp, candidate=True)
+        self.replay, self.registers, self.irq, self.dma = prepare(image, dsp, candidate=dsp is not None)
         self.cpu = self.replay.cpu
-        if notice:
-            redirect_simulated_branch(self.cpu, 0x30F36, GAME_NOTICE, '01203870', link=True)
-        # Original fixture IRQ shim: preserve exception LR, call the real class
-        # 0x16 handler with a synthetic command, return through EXC_RETURN.
-        code = bytes.fromhex('10b50448014608310022034b984710bd')
-        self.cpu.mem_write(SHIM, code + bytes(4) + struct.pack('<II', GAME_PACKET, 0x30BA9))
-        self.cpu.mem_write(0x8000 + 4 * (GAME_IRQ + 16), struct.pack('<I', SHIM | 1))
-        self.irq.enabled |= 1 << GAME_IRQ
-        self.irq.priorities[GAME_IRQ] = 0x20  # explicit fixture priority
-        self.cpu.mem_write(PUBLICATION, struct.pack('<I', 1))
+        if dsp is not None:
+            if notice:
+                redirect_simulated_branch(self.cpu, 0x30F36, GAME_NOTICE, '01203870', link=True)
+            # Synthetic game command for the module fixture.
+            code = bytes.fromhex('10b50448014608310022034b984710bd')
+            self.cpu.mem_write(SHIM, code + bytes(4) + struct.pack('<II', GAME_PACKET, 0x30BA9))
+            self.cpu.mem_write(0x8000 + 4 * (GAME_IRQ + 16), struct.pack('<I', SHIM | 1))
+            self.irq.enabled |= 1 << GAME_IRQ
+            self.irq.priorities[GAME_IRQ] = 0x20
+            self.cpu.mem_write(PUBLICATION, struct.pack('<I', 1))
         self.masked_current = self.masked_peak = 0
         self.observed_decodes = []
         self.game_copy_before, self.accepted_game_buffers = None, []
