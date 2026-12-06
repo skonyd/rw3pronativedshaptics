@@ -191,8 +191,8 @@ def encoded_rgb(data):
     return b'\0' + (int(stream, 2).to_bytes(3 * len(data), 'big') if data else b'')
 
 
-def codec_cases(image, dsp):
-    lab = RgbSpiLab(image, dsp)
+def codec_cases(image, dsp, *, candidate=True):
+    lab = RgbSpiLab(image, dsp, candidate=candidate)
     initial = lab.drain()
     verify(initial == bytes(110), 'Original initial RGB transfer did not contain its empty buffer')
     cases = [bytes([value if i == side else 0 for i in range(3)]) for side in range(3) for value in range(256)]

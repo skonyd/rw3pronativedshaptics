@@ -5,6 +5,14 @@ to [EXPERIMENTS.md](EXPERIMENTS.md).
 
 ## Firmware audio-to-haptics
 
+- E-20261206-01: the final image preflight exercises stock regressions
+  for reset RAM, settings and interrupted EEPROM writes, audio DMA,
+  palm/trigger PWM, RGB SPI and watchdog. Next apply it to the first
+  linked application candidate, exercise the candidate feature enabled,
+  and establish board placement, package acceptance and recovery after
+  application failure. The wired EP3 fixture and physical Xbox acceptance
+  remain open.
+
 - E-20261205-10: the final-image validator has an optional wireless Xbox
   comparison against stock Dev2, with both stock radio images pinned.
   The dongle endpoint comparison uses a Windows capture and the RF

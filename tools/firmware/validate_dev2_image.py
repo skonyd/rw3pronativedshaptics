@@ -116,14 +116,37 @@ def main():
     parser.add_argument('--wireless-images', type=Path, help='Directory containing pinned Dev1FW.bin and Flash2FW.bin')
     parser.add_argument('--dongle-capture', type=Path, help='Windows USBPcap trace for the stock wireless dongle')
     parser.add_argument('--dongle-address', default=9, type=int, choices=range(1, 128), metavar='1..127')
+    parser.add_argument('--preflight', action='store_true',
+                        help='Run stock-preserving regressions and report unresolved installation requirements')
     args = parser.parse_args()
     if (args.wireless_images is None) != (args.dongle_capture is None):
         parser.error('--wireless-images and --dongle-capture must be supplied together')
+    if args.preflight and args.wireless_images is None:
+        parser.error('--preflight requires --wireless-images and --dongle-capture')
     report = {'offline_checks_passed': False, 'hardware_installation_verified': False,
               'resident_bootloader_executed': False, 'independent_rollback_verified': False,
               'coverage': {'startup': 'application reset through second modeled I2C reply',
                            'usb': 'separate initialized USB class fixtures',
                            'target': 'Wolverine V3 Pro Dev2 v2.04.00 application layout'}}
+    if args.preflight:
+        report['preflight'] = {
+            'installation_decision': 'blocked',
+            'checks': dict.fromkeys(('artifact_layout', 'startup_and_usb', 'wireless_xbox',
+                                     'stock_regressions', 'wired_ep3_pcm'), 'not_run'),
+            'requires_separate_evidence': [
+                'final updater package and resident bootloader acceptance for this hardware revision',
+                'flash and RAM placement over the full runtime including interrupts and worst-case stack',
+                'candidate-specific behavior and fault coverage with features enabled in the final image',
+                'stock restore with the application unable to start',
+                'cold start and reconnect on hardware in wired PC and Xbox modes',
+                'physical Xbox adapter pairing, authentication, input, and reconnect',
+                'motor bounds and safe stop on disconnect, watchdog reset, and power loss',
+                'physical settings persistence and normal game rumble coexistence',
+                'battery and charging behavior, suspend/resume, and hardware timing under load',
+                'candidate feature activation, timing, and safe fallback on hardware',
+            ],
+        }
+    checks = report.get('preflight', {}).get('checks')
     phase = 'input'
     try:
         stock, stock_metadata = load_image(args.stock)
@@ -140,6 +163,8 @@ def main():
                             'changed_regions': planned_changes(stock, image, manifest),
                             'manifest_sha256': sha256(manifest_bytes) if manifest_bytes is not None else None,
                             **inspect_vectors(stock, image)}
+        if checks is not None:
+            checks['artifact_layout'] = 'passed'
         phase = 'replay'
         report['capture_sha256'] = {}
         for mode, path in (('wired', args.wired_capture), ('pc', args.pc_capture)):
@@ -149,12 +174,26 @@ def main():
         from unicorn import UcError
         try:
             replay_image(stock, image, args.wired_capture, args.wired_address, args.pc_capture, args.pc_address, report)
+            if checks is not None:
+                checks['startup_and_usb'] = 'passed'
+                checks['wired_ep3_pcm'] = 'passed' if report['xbox_ep3_pcm_before_and_after_reset'] else 'blocked'
             if args.wireless_images:
                 from replay_dev2_wireless import wireless_checks
 
                 phase = 'wireless_replay'
                 report['wireless_xbox'] = wireless_checks(stock, image, args.wireless_images,
                                                           args.dongle_capture, args.dongle_address)
+                if checks is not None:
+                    checks['wireless_xbox'] = 'passed'
+                if args.preflight:
+                    phase = 'stock_regressions'
+                    from replay_dev2_preflight import stock_regressions
+
+                    regressions = stock_regressions(stock, image)
+                    report['preflight']['stock_regressions'] = regressions
+                    if any(check['status'] != 'passed' for check in regressions.values()):
+                        raise RuntimeError('One or more stock-preserving regressions failed')
+                    checks['stock_regressions'] = 'passed'
         except UcError as error:
             raise RuntimeError(f'CPU replay failed: {error}') from error
         if args.require_wired_recovery and not report['xbox_ep3_pcm_before_and_after_reset']:
@@ -163,8 +202,15 @@ def main():
         report['offline_checks_passed'] = True
     except (ImportError, OSError, RuntimeError, ValueError) as error:
         report['failure'] = {'phase': phase, 'message': str(error)}
+        if checks is not None:
+            failed_check = {'input': 'artifact_layout', 'layout': 'artifact_layout',
+                            'replay': 'startup_and_usb', 'wireless_replay': 'wireless_xbox',
+                            'stock_regressions': 'stock_regressions', 'wired_recovery': 'wired_ep3_pcm'}
+            checks[failed_check[phase]] = 'failed'
     print(json.dumps(report, indent=2))
-    return 0 if report['offline_checks_passed'] else 1
+    if not report['offline_checks_passed']:
+        return 1
+    return 2 if args.preflight else 0
 
 
 if __name__ == '__main__':

@@ -123,6 +123,12 @@ Findings go to [EXPERIMENTS.md](EXPERIMENTS.md) as usual. This page keeps the pl
 
 ### Remaining work before an image candidate
 
+Run the [pre-flash regression checks](../firmware/README.md#run-the-pre-flash-regression-checks)
+on the final application bytes. The first profile preserves stock
+startup data, EEPROM behavior, modeled outputs and wireless behavior.
+Keep the report with the candidate hash and collect the separate
+placement, package, recovery and physical evidence it lists.
+
 For Xbox wireless, the final-image validator now compares Dev2 with the
 unchanged Telink radio and dongle images. The
 [wireless acceptance procedure](../firmware/README.md#real-xbox-acceptance)

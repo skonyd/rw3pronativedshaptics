@@ -164,6 +164,58 @@ timing, console acceptance and any licensing handshake require real
 console evidence. Use the [firmware recovery plan](../research/CUSTOM_FIRMWARE_PLAN.md#recovery-evidence)
 before a physical candidate installation.
 
+## Run the pre-flash regression checks
+
+Use `--preflight` for the first stock-preserving Dev2 candidate. It
+requires the wired PC and Xbox captures and the pinned stock wireless
+images with a dongle capture. Start with the stock image to verify the
+local fixtures.
+
+```powershell
+$lab = 'TestResults/firmware-lab'
+$env:PYTHONPATH = "$lab/deps"
+python -B tools/firmware/validate_dev2_image.py "$lab/images/Dev2FW.txt" `
+    --stock "$lab/images/Dev2FW.bin" --wired-capture "$lab/wired.pcap" `
+    --pc-capture TestResults/usb-capture-modeswitch/modeswitch.pcap --pc-address 17 `
+    --wireless-images "$lab/images" --dongle-capture "$lab/dongle.pcap" `
+    --preflight > "$lab/dev2-preflight-stock.json"
+```
+
+For a modified image, use the final application file as the positional
+argument, add its reviewed `--manifest`, and retain the JSON report with
+that exact file. This profile expects stock initialized data, EEPROM
+fallback bytes and matching behavior in the scenarios below. An
+intentional change to one of these behaviors requires a test of the new
+contract.
+
+| Check | Offline evidence |
+| --- | --- |
+| File and startup | Hashes, exact application length, changed flash ranges, vector targets, modeled I²C startup, and stock initialized RAM and zeroed BSS with two dirty RAM patterns. |
+| Wired PC and Xbox | Separate USB class fixtures check captured control traffic and the PC descriptor comparison. Fresh wired Xbox EP3 audio before and after reconfiguration remains blocked with the current fixture. |
+| Wireless Xbox | Stock Telink image integrity, dongle capture, RF retry fixture, and Dev2 SPI, I²S and trigger-report regressions. |
+| Settings and calibration | Factory fallback byte comparison, valid and damaged EEPROM inputs, gain and calibration behavior, and interrupted profile writes using ten page-boundary snapshots and three partial-page cases. |
+| Audio and actuators | Modeled PCM DMA ordering, descriptor reuse, gaps and silence after underrun. Palm and trigger Sensa register-level PWM, including channel isolation and trigger expiry. The PCM tests start at an initialized producer fixture. |
+| RGB and watchdog | RGB serialization against an independent oracle with both DMA completion orders. Main-loop watchdog feeds and a modeled reset request when feeds stop. |
+
+The JSON uses `passed`, `failed`, `not_run`, and `blocked` under
+`preflight.checks`. Exit **1** means a check failed. Exit **2** with a
+JSON report means the runnable checks passed and installation remains
+blocked. Invocation errors also return **2**, with usage on stderr
+before a report is produced. `--require-wired-recovery` additionally
+makes missing EP3 PCM a test failure. The existing CLI without
+`--preflight` still returns **0** for its configured offline checks.
+
+Before a physical custom flash, establish the production package and
+resident bootloader behavior on the target board, prove stock restore
+with the application unable to start, and review flash/RAM ownership
+through runtime and interrupt activity. Run feature-specific tests
+with the feature enabled in the final application. Physical acceptance
+also covers wired PC/Xbox cold boot and reconnect, battery and suspend,
+settings persistence, motor bounds and shutdown, and normal game
+rumble alongside candidate output. Follow the
+[recovery evidence requirements](../research/CUSTOM_FIRMWARE_PLAN.md#recovery-evidence)
+and the [real Xbox acceptance procedure](#real-xbox-acceptance).
+
 ## Run the offline replay suite
 
 Install Unicorn 2.1.4 in the Python environment and have Zig 0.15.2

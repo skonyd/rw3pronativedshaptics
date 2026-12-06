@@ -1,6 +1,6 @@
 # Current status (single source of truth)
 
-Updated 2026-12-05. For the work history and next steps when switching AI tools, see [HANDOFF.md](HANDOFF.md). This page replaces reading the dated reports in order; they stay as history
+Updated 2026-12-06. For the work history and next steps when switching AI tools, see [HANDOFF.md](HANDOFF.md). This page replaces reading the dated reports in order; they stay as history
 (see [docs/README.md](README.md)). When something changes, update this page in the same commit.
 
 ## Desktop app additions (2026-11-22)
@@ -21,6 +21,14 @@ Updated 2026-12-05. For the work history and next steps when switching AI tools,
   - `XboxAudioGameBridge.OnOutput` now processes XUSB rumble reports (`00 08 00 L R`) in both normal and strict modes before logging unknown packets, and silently ignores XUSB LED indicator packets (`00 0D ...`).
 
 ## Firmware lab
+
+The [pre-flash regression checks](firmware/README.md#run-the-pre-flash-regression-checks)
+run on the exact Dev2 application and add dirty-RAM reset, factory
+defaults, EEPROM interruption, modeled DMA/PWM, RGB and watchdog to
+the wired and wireless checks. The report keeps installation blocked
+pending package acceptance, board placement, recovery and physical
+validation. The wired EP3 PCM replay and an installable custom image
+remain open.
 
 The [wireless Xbox validation option](firmware/README.md#verify-wireless-xbox-compatibility)
 pins both stock radio images and checks the dongle capture, RF retry
